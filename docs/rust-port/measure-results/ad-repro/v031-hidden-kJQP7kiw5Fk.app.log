@@ -1,0 +1,11 @@
+[ytlite] ad-start {"t":1.9,"dur":60,"vid":"kJQP7kiw5Fk"}
+[ytlite] ad-seek {"t":1.9,"dur":60}
+[ytlite] waiting {"t":0,"dur":0,"ad":true,"vid":"kJQP7kiw5Fk"}
+[ytlite] emptied {"t":0,"dur":0,"ad":true,"vid":"kJQP7kiw5Fk"}
+[ytlite] ad-click {}
+[ytlite] emptied {"t":0,"dur":0,"ad":false,"vid":"kJQP7kiw5Fk"}
+[ytlite] waiting {"t":0,"dur":0,"ad":false,"vid":"kJQP7kiw5Fk"}
+[ytlite] emptied {"t":0,"dur":0,"ad":false,"vid":"kJQP7kiw5Fk"}
+[ytlite] waiting {"t":0,"dur":0,"ad":false,"vid":"kJQP7kiw5Fk"}
+[ytlite] playing {"t":0,"dur":281.5,"ad":false,"vid":"kJQP7kiw5Fk"}
+[ytlite] ad-end {"t":0.5,"dur":281.5,"vid":"kJQP7kiw5Fk"}

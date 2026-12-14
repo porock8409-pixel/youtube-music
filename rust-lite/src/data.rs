@@ -187,6 +187,10 @@ fn clip_name(name: &str, fallback: String) -> String {
 }
 
 impl Store {
+    pub fn dir(&self) -> &Path {
+        &self.dir
+    }
+
     pub fn load(dir: PathBuf) -> Store {
         let config = read_json(&dir.join("config.json")).filter(|v| v.is_object()).unwrap_or_else(|| json!({}));
         let history = match read_json(&dir.join("history.json")) {

@@ -959,6 +959,19 @@ impl App {
             Some("ended") => {
                 self.queue_step(1);
             }
+            Some("diag") => {
+                // 광고 처리 진단 로그 (data\diag.log, 512 KB 넘으면 diag.old.log로 돌림)
+                let line = msg["line"].as_str().unwrap_or("");
+                eprintln!("[ytlite] {line}");
+                let path = self.store.dir().join("diag.log");
+                if std::fs::metadata(&path).map(|m| m.len() > 512 * 1024).unwrap_or(false) {
+                    let _ = std::fs::rename(&path, self.store.dir().join("diag.old.log"));
+                }
+                if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&path) {
+                    use std::io::Write;
+                    let _ = writeln!(f, "{} hidden={} {}", data::now_ms(), self.hidden || self.minimized, truncate(line, 400));
+                }
+            }
             Some("stuck") if self.hidden || self.minimized => {
                 // 숨긴 페이지가 곡 끝에서 다음 곡으로 못 넘어감 → 3초만 렌더링을 켠다 (기존판 holdYoutubeRendering)
                 unsafe {
@@ -1320,9 +1333,10 @@ fn main() {
         browser_args.push(' ');
         browser_args.push_str(&extra);
     }
-    // 0.3.0: AV1을 늘 막아 VP9로 받는다. 창을 띄운 재생에서 WebView2(Edge 158)는 같은 144p라도 AV1일 때 렌더러·GPU CPU가 더 높았다
-    // (둘 다 하드웨어 디코더 D3D11VideoDecoder — docs/rust-port/08-cpu-visible.md). 기존판도 음악 전용 모드를 끄면 AV1을 막는다.
-    let block_av1 = std::env::var("YTLITE_BLOCK_AV1").as_deref() != Ok("0");
+    // AV1 차단: 기존판처럼 음악 전용 모드를 끈 때만(inject.js). 0.3.0은 늘 막았으나(창을 띄운 재생 CPU, docs/rust-port/08-cpu-visible.md)
+    // 0.3.1에서 기본을 기존판과 같게 되돌림 — 광고 구간 끊김 신고(09-ad-stutter.md) 때 0.3.0에서 새로 들어간 변수라서. 숨김 재생엔 영향 없음
+    // (숨기면 영상 디코드가 멈춘다). 켜기: YTLITE_BLOCK_AV1=1
+    let block_av1 = std::env::var("YTLITE_BLOCK_AV1").as_deref() == Ok("1");
     let mut ctx = WebContext::new(Some(data::profile_dir()));
     let script = INJECT_JS
         .replace("/*__SERVICES__*/", SERVICES_JS)

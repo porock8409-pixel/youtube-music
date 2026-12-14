@@ -75,6 +75,17 @@
     v.__ytl = true
     v.addEventListener('play', () => post({ t: 'state', playing: true }))
     v.addEventListener('pause', () => post({ t: 'state', playing: false }))
+    // 진단: 재생 끊김(멈춤·버퍼링·되감기)을 광고 여부와 함께 남긴다 (1분에 40줄까지)
+    let dn = 0, dt0 = 0, lastT = 0
+    const dlog = (ev) => {
+      const now = Date.now(); if (now - dt0 > 60000) { dt0 = now; dn = 0 }
+      if (++dn > 40) return
+      const p = player()
+      diag(ev, { t: +v.currentTime.toFixed(1), dur: +(v.duration || 0).toFixed(1), ad: !!(p && p.classList.contains('ad-showing')), vid: getVideoId() })
+    }
+    for (const ev of ['pause', 'playing', 'waiting', 'stalled', 'emptied', 'error']) v.addEventListener(ev, () => dlog(ev))
+    v.addEventListener('seeking', () => { if (v.currentTime < lastT - 1) dlog('seek-back') })
+    v.addEventListener('timeupdate', () => { lastT = v.currentTime })
     v.addEventListener('loadedmetadata', () => { applyVideoQuality(); sendProgress(v, true) })
     v.addEventListener('volumechange', () => emitVolume(v))
     let lastProg = 0
@@ -87,6 +98,9 @@
     })
     emitVolume(v)
     v.addEventListener('ended', () => {
+      // 광고 영상이 끝난 것(끝으로 보낸 것 포함)은 곡 끝이 아니다 — 커스텀 큐가 다음 곡으로 넘어가지 않게
+      const p = player()
+      if (p && (p.classList.contains('ad-showing') || p.classList.contains('ad-interrupting'))) { diag('ended-during-ad', {}); return }
       if (customQueueActive) { post({ t: 'ended' }); return }
       // 숨긴 상태에서 다음 곡으로 못 넘어가는 경우 대비 — 3초 후에도 멈춰 있으면 호스트가 잠깐 그리게 한다
       const url = location.href
@@ -135,17 +149,46 @@
     if (k !== lastPl) { lastPl = k; post({ t: 'plinfo', info }) }
   }
 
+  // ─── 진단 로그 (광고 처리 기록 → 호스트가 data\diag.log에 남김) ───
+  const diag = (ev, o) => post({ t: 'diag', line: `${ev} ${JSON.stringify(o || {})}` })
+
   // ─── 광고 자동 스킵 ───
+  // 0.3.1: 페이지 전체가 아닌 메인 플레이어(#movie_player)의 광고 표시·video만 본다(다른 플레이어·미리보기의 .ad-showing에
+  // 본곡이 끝으로 보내지는 일 방지). 끝으로 보내기는 광고 영상 하나(src+길이)마다 한 번만 하고, 본곡 src와 같거나(광고가 본곡에
+  // 이어 붙은 스트림) 길이가 10분을 넘으면 하지 않는다. 1분에 3번 넘게 보내게 되면 5분 동안 멈추고 광고를 그대로 둔다(되감기와 줄다리기 방지).
   let lastAd = false
+  let contentSrc = ''
+  let adKey = '', adSeeked = false, adClicked = false
+  let seekTimes = [], seekPauseUntil = 0
   function skipAds() {
-    const ad = !!document.querySelector('.ad-showing, .ad-interrupting')
-    if (ad !== lastAd) { lastAd = ad; post({ t: 'ad', on: ad }) }
-    const btn = document.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-skip-ad button, [id^="skip-button"]')
-    if (btn && btn.offsetParent !== null) { btn.click(); return }
-    if (ad) {
-      const v = document.querySelector('video')
-      if (v && v.duration && isFinite(v.duration)) v.currentTime = v.duration
+    const p = player()
+    const v = (p && p.querySelector('video')) || null
+    const ad = !!(p && (p.classList.contains('ad-showing') || p.classList.contains('ad-interrupting')))
+    if (ad !== lastAd) {
+      lastAd = ad
+      post({ t: 'ad', on: ad })
+      diag(ad ? 'ad-start' : 'ad-end', v ? { t: +v.currentTime.toFixed(1), dur: +(v.duration || 0).toFixed(1), vid: getVideoId() } : {})
     }
+    if (!ad) {
+      if (v && v.src && v.duration && isFinite(v.duration)) contentSrc = v.src
+      adKey = ''; adSeeked = false; adClicked = false
+      return
+    }
+    if (!v) return
+    const key = `${v.src}|${Math.round(v.duration || 0)}`
+    if (key !== adKey) { adKey = key; adSeeked = false; adClicked = false }
+    const btn = p.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-skip-ad button, [id^="skip-button"]')
+    if (btn && btn.offsetParent !== null && !adClicked) { adClicked = true; btn.click(); diag('ad-click', {}); return }
+    if (adSeeked || !v.src || !v.duration || !isFinite(v.duration)) return
+    const now = Date.now()
+    if (now < seekPauseUntil) return
+    if (v.src === contentSrc || v.duration > 600) { adSeeked = true; diag('ad-noseek', { dur: +v.duration.toFixed(1), same: v.src === contentSrc }); return }
+    seekTimes = seekTimes.filter(x => now - x < 60000)
+    if (seekTimes.length >= 3) { seekPauseUntil = now + 300000; diag('ad-seek-paused', { n: seekTimes.length }); return }
+    seekTimes.push(now)
+    adSeeked = true
+    diag('ad-seek', { t: +v.currentTime.toFixed(1), dur: +v.duration.toFixed(1) })
+    v.currentTime = v.duration
   }
 
   // ─── YouTube 자동재생 토글 (커스텀 큐면 OFF, 아니면 ON) ───
