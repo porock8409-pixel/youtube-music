@@ -1,0 +1,194 @@
+// ytmusic-lite 주입 스크립트 — Electron 판 preload.js의 YouTube 페이지 로직을 WebView2 initialization script로 옮김.
+// AddScriptToExecuteOnDocumentCreated로 최상위 프레임 문서가 만들어질 때마다(페이지 이동 포함) 메인 월드에서 실행된다.
+// Electron 판과 달리 격리 월드가 없으므로 플레이어 API(#movie_player)를 직접 부른다.
+// 호스트(Rust)와의 통신: 페이지 → 호스트 window.ipc.postMessage(JSON), 호스트 → 페이지 window.__ytl.cmd(name, arg)
+(() => {
+  if (window.top !== window || window.__ytl) return
+  const post = (o) => { try { window.ipc.postMessage(JSON.stringify(o)) } catch (_) {} }
+
+  // 호스트가 문자열 치환으로 채운다 (음악 전용 모드 기본 ON)
+  let audioOnly = __AUDIO_ONLY__
+  let customQueueActive = __CUSTOM_QUEUE__
+
+  // ─── AV1 차단 (음악 전용 모드가 꺼져 있을 때만, document-start) ───
+  if (!audioOnly) {
+    const isAv1 = (t) => typeof t === 'string' && /av01/i.test(t)
+    if (window.MediaSource && MediaSource.isTypeSupported) {
+      const orig = MediaSource.isTypeSupported.bind(MediaSource)
+      MediaSource.isTypeSupported = (t) => (isAv1(t) ? false : orig(t))
+    }
+    const canPlayType = HTMLMediaElement.prototype.canPlayType
+    HTMLMediaElement.prototype.canPlayType = function (t) { return isAv1(t) ? '' : canPlayType.call(this, t) }
+  }
+
+  const player = () => document.getElementById('movie_player')
+  const getVideoId = () => {
+    const m = location.href.match(/[?&]v=([^&#]+)/)
+    return m ? m[1] : ''
+  }
+
+  // ─── 음악 전용 모드: 최저 화질 고정 (곡마다 최대 3회) ───
+  let qualityTries = { videoId: '', count: 0 }
+  function applyVideoQuality() {
+    if (!audioOnly) return
+    if (document.querySelector('.ad-showing, .ad-interrupting')) return
+    const videoId = getVideoId()
+    if (qualityTries.videoId !== videoId) qualityTries = { videoId, count: 0 }
+    if (qualityTries.count >= 3) return
+    const p = player()
+    if (!p || typeof p.getAvailableQualityLevels !== 'function') return
+    const lowest = p.getAvailableQualityLevels().filter(q => q !== 'auto').pop()
+    if (!lowest || p.getPlaybackQuality() === lowest) return
+    p.setPlaybackQualityRange(lowest, lowest)
+    qualityTries.count++
+  }
+
+  // ─── 메타데이터 ───
+  let last = { title: '', artist: '', videoId: '' }
+  let autoplayChecked = false
+  function extractMetadata() {
+    const videoId = getVideoId()
+    if (!videoId) return
+    let title = '', artist = ''
+    const p = player()
+    const d = p && typeof p.getVideoData === 'function' ? p.getVideoData() : null
+    if (d && d.video_id && d.video_id !== videoId) return // 곡 전환 중
+    if (d && d.title) { title = d.title.trim(); artist = (d.author || '').trim() }
+    else {
+      title = document.querySelector('h1.ytd-watch-metadata yt-formatted-string, ytd-watch-metadata h1')?.textContent?.trim() || ''
+      artist = document.querySelector('ytd-channel-name#channel-name yt-formatted-string a, #channel-name a')?.textContent?.trim() || ''
+    }
+    if (title && (title !== last.title || artist !== last.artist || videoId !== last.videoId)) {
+      last = { title, artist, videoId }
+      autoplayChecked = false
+      post({ t: 'meta', title, artist, videoId, thumbnail: `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg` })
+    }
+  }
+
+  // ─── video 이벤트 ───
+  let stuckTimer = null
+  function attachVideoListeners() {
+    const v = document.querySelector('video')
+    if (!v || v.__ytl) return
+    v.__ytl = true
+    v.addEventListener('play', () => post({ t: 'state', playing: true }))
+    v.addEventListener('pause', () => post({ t: 'state', playing: false }))
+    v.addEventListener('loadedmetadata', applyVideoQuality)
+    v.addEventListener('ended', () => {
+      if (customQueueActive) { post({ t: 'ended' }); return }
+      // 숨긴 상태에서 다음 곡으로 못 넘어가는 경우 대비 — 3초 후에도 멈춰 있으면 호스트가 잠깐 그리게 한다
+      const url = location.href
+      clearTimeout(stuckTimer)
+      stuckTimer = setTimeout(() => {
+        if (!customQueueActive && location.href === url && v.paused) post({ t: 'stuck' })
+      }, 3000)
+    })
+    if (!v.paused) post({ t: 'state', playing: true })
+  }
+
+  // ─── 광고 자동 스킵 ───
+  let lastAd = false
+  function skipAds() {
+    const ad = !!document.querySelector('.ad-showing, .ad-interrupting')
+    if (ad !== lastAd) { lastAd = ad; post({ t: 'ad', on: ad }) }
+    const btn = document.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-skip-ad button, [id^="skip-button"]')
+    if (btn && btn.offsetParent !== null) { btn.click(); return }
+    if (ad) {
+      const v = document.querySelector('video')
+      if (v && v.duration && isFinite(v.duration)) v.currentTime = v.duration
+    }
+  }
+
+  // ─── YouTube 자동재생 토글 (커스텀 큐면 OFF, 아니면 ON) ───
+  let autonavOffClicked = false
+  function ensureAutoplay() {
+    const b = document.querySelector('.ytp-autonav-toggle-button')
+    if (!b) return
+    const on = b.getAttribute('aria-checked') === 'true'
+    if (customQueueActive) {
+      if (on && !autonavOffClicked) { b.click(); autonavOffClicked = true }
+      return
+    }
+    if (autoplayChecked) return
+    if (!on) b.click()
+    autoplayChecked = true
+  }
+
+  // 재생 복원용 위치 (10초마다, 재생 중일 때만)
+  let lastPosSent = 0
+  function reportPosition() {
+    const v = document.querySelector('video')
+    if (!v || v.paused || document.querySelector('.ad-showing')) return
+    const now = Date.now()
+    if (now - lastPosSent < 10000) return
+    lastPosSent = now
+    post({ t: 'pos', videoId: getVideoId(), time: Math.floor(v.currentTime) })
+  }
+
+  function tick() {
+    reportPosition()
+    attachVideoListeners()
+    extractMetadata()
+    skipAds()
+    ensureAutoplay()
+    applyVideoQuality()
+  }
+
+  // Visibility 위장: Electron 판과 같이 load 이후에만 (document-start에서 하면 숨긴 상태로 다음 곡에 못 넘어감 — 기존판 실측)
+  function spoofVisible() {
+    try {
+      Object.defineProperty(document, 'hidden', { get: () => false, configurable: true })
+      Object.defineProperty(document, 'visibilityState', { get: () => 'visible', configurable: true })
+    } catch (_) {}
+  }
+  window.addEventListener('load', spoofVisible)
+
+  function start() {
+    setInterval(tick, 2000)
+    const onLoc = () => { autoplayChecked = false; setTimeout(tick, 300) }
+    for (const k of ['pushState', 'replaceState']) {
+      const o = history[k]
+      history[k] = function (...a) { const r = o.apply(this, a); onLoc(); return r }
+    }
+    window.addEventListener('popstate', onLoc)
+    tick()
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 2000))
+  else setTimeout(start, 2000)
+
+  // ─── 호스트 → 페이지 명령 ───
+  const clickFirst = (sels) => {
+    for (const s of sels) { const b = document.querySelector(s); if (b && b.offsetParent !== null) { b.click(); return true } }
+    return false
+  }
+  window.__ytl = {
+    cmd(name, arg) {
+      const v = document.querySelector('video')
+      switch (name) {
+        case 'playPause': if (v) v.paused ? v.play() : v.pause(); break
+        case 'play': if (v && v.paused) v.play().catch(() => {}); break
+        case 'pause': if (v && !v.paused) v.pause(); break
+        case 'next':
+          if (!clickFirst(['.ytp-next-button', 'button[aria-label="Next"]', 'button[aria-label="다음"]']) && v && v.duration) v.currentTime = v.duration
+          break
+        case 'prev':
+          if (!clickFirst(['.ytp-prev-button', 'button[aria-label="Previous"]', 'button[aria-label="이전"]']) && v) v.currentTime = 0
+          break
+        case 'volume': if (v) { v.volume = arg / 100; if (arg > 0) v.muted = false } break
+        case 'muteToggle': if (v) v.muted = !v.muted; break
+        case 'audioOnly':
+          audioOnly = !!arg; qualityTries = { videoId: '', count: 0 }
+          if (audioOnly) applyVideoQuality()
+          else { const p = player(); if (p && p.setPlaybackQualityRange) p.setPlaybackQualityRange('auto', 'auto') }
+          break
+        case 'customQueue':
+          if (!!arg !== customQueueActive) autonavOffClicked = false
+          customQueueActive = !!arg
+          break
+        case 'forcePlay':
+          [1500, 3000].forEach(ms => setTimeout(() => { const x = document.querySelector('video'); if (x && x.paused) x.play().catch(() => {}) }, ms))
+          break
+      }
+    }
+  }
+})()
