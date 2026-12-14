@@ -1,0 +1,47 @@
+root pid=23664
+[lite/ready 1] "ok"
+[sys] session-start total CPU% (5s) = 34.3, RAM used = 25.1 GB / 47.9 GB
+[sys] session-start-top ego 8.93%
+[sys] session-start-top msedgewebview2 7.43%
+[sys] session-start-top PickleWindows 0.94%
+[sys] session-start-top claude 0.77%
+[sys] session-start-top Orca 0.61%
+[sys] session-start-top python 0.55%
+6553732 "YouTube Music Lite" -> show
+[lite/a-before] {"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","hasVideo":true,"paused":false,"t":28.39,"volume":0.5,"muted":false,"quality":"tiny","ad":false,"visibility":"visible","w":1280,"h":684}
+[sys] a-before total CPU% (5s) = 27.5, RAM used = 25.0 GB / 47.9 GB
+[lite-a-visible-playing] warmup 30s (cores=12)
+{"label":"lite-a-visible-playing","run":1,"seconds":60.3,"procs":9,"cpu_pct":0.83,"private_mb":881.3,"ws_mb":977.9,"private_ws_mb":506.8,"at":"2026-12-14T11:55:57"}
+{"label":"lite-a-visible-playing","run":2,"seconds":60.2,"procs":9,"cpu_pct":0.72,"private_mb":884.2,"ws_mb":979.6,"private_ws_mb":505.3,"at":"2026-12-14T11:56:58"}
+[lite-a-visible-playing] CPU% 0.78 ± 0.08 | PrivateWS MB 506.05 ± 1.06 | Private(Commit) MB 882.75 ± 2.05 | WS MB 978.75 ± 1.20 | procs 9
+[lite/a-after] {"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","hasVideo":true,"paused":false,"t":187.71,"volume":0.5,"muted":false,"quality":"tiny","ad":false,"visibility":"visible","w":1280,"h":684}
+[sys] a-after total CPU% (5s) = 25.9, RAM used = 24.5 GB / 47.9 GB
+6553732 "YouTube Music Lite" -> minimize
+[lite/b-before] {"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","hasVideo":true,"paused":false,"t":197.76,"volume":0.5,"muted":false,"quality":"tiny","ad":false,"visibility":"visible","w":1280,"h":684}
+[sys] b-before total CPU% (5s) = 26.7, RAM used = 24.5 GB / 47.9 GB
+[lite-b-minimized-playing] warmup 30s (cores=12)
+{"label":"lite-b-minimized-playing","run":1,"seconds":61,"procs":10,"cpu_pct":0.28,"private_mb":894.5,"ws_mb":731.2,"private_ws_mb":299.8,"at":"2026-12-14T11:58:47"}
+{"label":"lite-b-minimized-playing","run":2,"seconds":61,"procs":10,"cpu_pct":0.23,"private_mb":871.6,"ws_mb":746,"private_ws_mb":308.7,"at":"2026-12-14T11:59:48"}
+[lite-b-minimized-playing] CPU% 0.26 ± 0.04 | PrivateWS MB 304.25 ± 6.29 | Private(Commit) MB 883.05 ± 16.19 | WS MB 738.60 ± 10.47 | procs 10
+[lite/b-after] {"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","hasVideo":true,"paused":false,"t":144.43,"volume":0.5,"muted":false,"quality":"tiny","ad":false,"visibility":"visible","w":1280,"h":684}
+[sys] b-after total CPU% (5s) = 30.5, RAM used = 24.4 GB / 47.9 GB
+36243484 "YouTube Music Lite 미니 플레이어" visible=True iconic=False
+6553732 "YouTube Music Lite" visible=False iconic=True
+62656504 "MSCTFIME UI" visible=False iconic=False
+22811630 "Default IME" visible=False iconic=False
+[lite/c-before] {"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","hasVideo":true,"paused":true,"t":151.51,"volume":0.5,"muted":false,"quality":"tiny","ad":false,"visibility":"visible","w":1280,"h":684}
+[sys] c-before total CPU% (5s) = 60.1, RAM used = 25.7 GB / 47.9 GB
+[lite-c-paused-hidden] warmup 30s (cores=12)
+{"label":"lite-c-paused-hidden","run":1,"seconds":61.1,"procs":10,"cpu_pct":0,"private_mb":858.7,"ws_mb":731.6,"private_ws_mb":295.3,"at":"2026-12-14T12:01:44"}
+{"label":"lite-c-paused-hidden","run":2,"seconds":60.7,"procs":10,"cpu_pct":0.09,"private_mb":827.7,"ws_mb":797.6,"private_ws_mb":353.3,"at":"2026-12-14T12:02:46"}
+[lite-c-paused-hidden] CPU% 0.05 ± 0.06 | PrivateWS MB 324.30 ± 41.01 | Private(Commit) MB 843.20 ± 21.92 | WS MB 764.60 ± 46.67 | procs 10
+[lite/c-after] {"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","hasVideo":true,"paused":true,"t":151.51,"volume":0.5,"muted":false,"quality":"tiny","ad":false,"visibility":"visible","w":1280,"h":684}
+[sys] c-after total CPU% (5s) = 23.3, RAM used = 22.9 GB / 47.9 GB
+[sys] session-end total CPU% (5s) = 22.7, RAM used = 22.4 GB / 47.9 GB
+[sys] session-end-top ego 9.11%
+[sys] session-end-top msedgewebview2 4.87%
+[sys] session-end-top burst 4.48%
+[sys] session-end-top python 1.08%
+[sys] session-end-top PickleWindows 0.76%
+[sys] session-end-top Orca 0.70%
+[lite] done

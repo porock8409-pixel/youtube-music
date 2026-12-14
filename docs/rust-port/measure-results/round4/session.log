@@ -1,0 +1,101 @@
+root pid=65272
+[lite/ready 1] "ok"
+[sys] session-start total CPU% (5s) = 54.4, RAM used = 25.7 GB / 47.9 GB
+[sys] session-start-top ego 9.14%
+[sys] session-start-top msedgewebview2 6.64%
+[sys] session-start-top burst 4.04%
+[sys] session-start-top node 2.71%
+[sys] session-start-top PickleWindows 0.96%
+[sys] session-start-top morud 0.76%
+28184292 "YouTube Music Lite" -> show
+[lite/a-before] {"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","hasVideo":true,"paused":false,"t":22.34,"volume":0.5,"muted":false,"quality":"tiny","ad":false,"visibility":"visible","w":1280,"h":684}
+[sys] a-before total CPU% (5s) = 35.4, RAM used = 25.4 GB / 47.9 GB
+[lite-a-visible-playing] warmup 30s (cores=12)
+{"label":"lite-a-visible-playing","run":1,"seconds":60.4,"procs":9,"cpu_pct":1,"private_mb":895,"ws_mb":997,"private_ws_mb":519.9,"at":"2026-12-14T11:31:01"}
+{"label":"lite-a-visible-playing","run":2,"seconds":60.1,"procs":9,"cpu_pct":1.51,"private_mb":893.9,"ws_mb":995,"private_ws_mb":516.4,"at":"2026-12-14T11:32:01"}
+{"label":"lite-a-visible-playing","run":3,"seconds":60.2,"procs":9,"cpu_pct":0.98,"private_mb":902.8,"ws_mb":996.8,"private_ws_mb":515.2,"at":"2026-12-14T11:33:02"}
+[lite-a-visible-playing] CPU% 1.16 ± 0.30 | PrivateWS MB 517.17 ± 2.44 | Private(Commit) MB 897.23 ± 4.85 | WS MB 996.27 ± 1.10 | procs 9
+[lite/a-after] {"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","hasVideo":true,"paused":false,"t":31.05,"volume":0.5,"muted":false,"quality":"tiny","ad":false,"visibility":"visible","w":1280,"h":684}
+[sys] a-after total CPU% (5s) = 48.4, RAM used = 25.6 GB / 47.9 GB
+28184292 "YouTube Music Lite" -> minimize
+[lite/b-before] {"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","hasVideo":true,"paused":false,"t":41.11,"volume":0.5,"muted":false,"quality":"tiny","ad":false,"visibility":"visible","w":1280,"h":684}
+[sys] b-before total CPU% (5s) = 38.6, RAM used = 25.6 GB / 47.9 GB
+[lite-b-minimized-playing] warmup 30s (cores=12)
+{"label":"lite-b-minimized-playing","run":1,"seconds":60.1,"procs":10,"cpu_pct":0.84,"private_mb":904.9,"ws_mb":676.4,"private_ws_mb":256.8,"at":"2026-12-14T11:34:50"}
+{"label":"lite-b-minimized-playing","run":2,"seconds":60.1,"procs":10,"cpu_pct":0.86,"private_mb":904.9,"ws_mb":679.2,"private_ws_mb":258.7,"at":"2026-12-14T11:35:50"}
+{"label":"lite-b-minimized-playing","run":3,"seconds":60.4,"procs":10,"cpu_pct":0.57,"private_mb":905.3,"ws_mb":710.5,"private_ws_mb":284.7,"at":"2026-12-14T11:36:51"}
+[lite-b-minimized-playing] CPU% 0.76 ± 0.16 | PrivateWS MB 266.73 ± 15.59 | Private(Commit) MB 905.03 ± 0.23 | WS MB 688.70 ± 18.93 | procs 10
+[lite/b-after] {"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","hasVideo":true,"paused":false,"t":47.19,"volume":0.5,"muted":false,"quality":"tiny","ad":false,"visibility":"visible","w":1280,"h":684}
+[sys] b-after total CPU% (5s) = 27.8, RAM used = 25.6 GB / 47.9 GB
+54986954 "YouTube Music Lite 미니 플레이어" visible=True iconic=False
+28184292 "YouTube Music Lite" visible=False iconic=True
+5050258 "MSCTFIME UI" visible=False iconic=False
+43845602 "Default IME" visible=False iconic=False
+[lite/c-before] {"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","hasVideo":true,"paused":true,"t":54.09,"volume":0.5,"muted":false,"quality":"tiny","ad":false,"visibility":"visible","w":1280,"h":684}
+[sys] c-before total CPU% (5s) = 23.5, RAM used = 25.6 GB / 47.9 GB
+[lite-c-paused-hidden] warmup 30s (cores=12)
+{"label":"lite-c-paused-hidden","run":1,"seconds":60.1,"procs":10,"cpu_pct":0.66,"private_mb":859.4,"ws_mb":724.8,"private_ws_mb":291.7,"at":"2026-12-14T11:38:38"}
+{"label":"lite-c-paused-hidden","run":2,"seconds":60.9,"procs":10,"cpu_pct":0.57,"private_mb":856.3,"ws_mb":738.9,"private_ws_mb":302.1,"at":"2026-12-14T11:39:40"}
+{"label":"lite-c-paused-hidden","run":3,"seconds":60.2,"procs":10,"cpu_pct":0.29,"private_mb":832.9,"ws_mb":791.6,"private_ws_mb":348.7,"at":"2026-12-14T11:40:40"}
+[lite-c-paused-hidden] CPU% 0.51 ± 0.19 | PrivateWS MB 314.17 ± 30.36 | Private(Commit) MB 849.53 ± 14.49 | WS MB 751.77 ± 35.21 | procs 10
+[lite/c-after] {"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","hasVideo":true,"paused":true,"t":54.09,"volume":0.5,"muted":false,"quality":"tiny","ad":false,"visibility":"visible","w":1280,"h":684}
+[sys] c-after total CPU% (5s) = 39.8, RAM used = 25.1 GB / 47.9 GB
+[sys] session-end total CPU% (5s) = 20.8, RAM used = 24.3 GB / 47.9 GB
+[sys] session-end-top ego 8.88%
+[sys] session-end-top msedgewebview2 1.62%
+[sys] session-end-top PickleWindows 0.94%
+[sys] session-end-top logioptionsplus_agent 0.42%
+[sys] session-end-top claude 0.37%
+[sys] session-end-top Notion Calendar 0.31%
+[lite] done
+root pid=40376
+[electron/ready 1] "ok"
+[sys] session-start total CPU% (5s) = 23.0, RAM used = 25.3 GB / 47.9 GB
+[sys] session-start-top ego 8.86%
+[sys] session-start-top burst 4.27%
+[sys] session-start-top msedgewebview2 3.65%
+[sys] session-start-top electron 1.00%
+[sys] session-start-top PickleWindows 0.86%
+[sys] session-start-top burst-native 0.73%
+7935078 "YouTube Music" -> show
+[electron/a-before] {"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","hasVideo":true,"paused":false,"t":18.23,"volume":0.5,"muted":false,"quality":"tiny","ad":false,"visibility":"visible","w":1280,"h":684}
+[sys] a-before total CPU% (5s) = 34.9, RAM used = 25.5 GB / 47.9 GB
+[electron-a-visible-playing] warmup 30s (cores=12)
+{"label":"electron-a-visible-playing","run":1,"seconds":60.9,"procs":8,"cpu_pct":1.01,"private_mb":741,"ws_mb":1152.1,"private_ws_mb":506.2,"at":"2026-12-14T11:43:17"}
+{"label":"electron-a-visible-playing","run":2,"seconds":61,"procs":8,"cpu_pct":0.75,"private_mb":740.3,"ws_mb":1146.2,"private_ws_mb":500,"at":"2026-12-14T11:44:19"}
+{"label":"electron-a-visible-playing","run":3,"seconds":60.9,"procs":8,"cpu_pct":0.64,"private_mb":740.6,"ws_mb":1145.8,"private_ws_mb":499.2,"at":"2026-12-14T11:45:20"}
+[electron-a-visible-playing] CPU% 0.80 ± 0.19 | PrivateWS MB 501.80 ± 3.83 | Private(Commit) MB 740.63 ± 0.35 | WS MB 1,148.03 ± 3.53 | procs 8
+[electron/a-after] {"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","hasVideo":true,"paused":false,"t":26.9,"volume":0.5,"muted":false,"quality":"tiny","ad":false,"visibility":"visible","w":1280,"h":684}
+[sys] a-after total CPU% (5s) = 35.1, RAM used = 24.8 GB / 47.9 GB
+7935078 "YouTube Music" -> minimize
+[electron/b-before] {"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","hasVideo":true,"paused":false,"t":36.88,"volume":0.5,"muted":false,"quality":"tiny","ad":false,"visibility":"visible","w":1280,"h":684}
+[sys] b-before total CPU% (5s) = 27.9, RAM used = 25.1 GB / 47.9 GB
+[electron-b-minimized-playing] warmup 30s (cores=12)
+{"label":"electron-b-minimized-playing","run":1,"seconds":60.2,"procs":8,"cpu_pct":0.83,"private_mb":690.3,"ws_mb":1089.1,"private_ws_mb":444,"at":"2026-12-14T11:47:13"}
+{"label":"electron-b-minimized-playing","run":2,"seconds":60.2,"procs":8,"cpu_pct":0.71,"private_mb":693.6,"ws_mb":1086.2,"private_ws_mb":447.3,"at":"2026-12-14T11:48:14"}
+{"label":"electron-b-minimized-playing","run":3,"seconds":60.1,"procs":8,"cpu_pct":0.51,"private_mb":688.9,"ws_mb":1082.5,"private_ws_mb":445.1,"at":"2026-12-14T11:49:15"}
+[electron-b-minimized-playing] CPU% 0.68 ± 0.16 | PrivateWS MB 445.47 ± 1.68 | Private(Commit) MB 690.93 ± 2.41 | WS MB 1,085.93 ± 3.31 | procs 8
+[electron/b-after] {"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","hasVideo":true,"paused":false,"t":48.35,"volume":0.5,"muted":false,"quality":"tiny","ad":false,"visibility":"visible","w":1280,"h":684}
+[sys] b-after total CPU% (5s) = 29.2, RAM used = 25.0 GB / 47.9 GB
+11077432 "Mini Player" visible=True iconic=False
+7935078 "YouTube Music" visible=False iconic=True
+62590968 "MSCTFIME UI" visible=False iconic=False
+5046636 "Default IME" visible=False iconic=False
+5112210 "Default IME" visible=False iconic=False
+[electron/c-before] {"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","hasVideo":true,"paused":true,"t":55.29,"volume":0.5,"muted":false,"quality":"tiny","ad":false,"visibility":"visible","w":1280,"h":684}
+[sys] c-before total CPU% (5s) = 26.7, RAM used = 25.0 GB / 47.9 GB
+[electron-c-paused-hidden] warmup 30s (cores=12)
+{"label":"electron-c-paused-hidden","run":1,"seconds":60.1,"procs":8,"cpu_pct":0.7,"private_mb":656.8,"ws_mb":1059.3,"private_ws_mb":419.6,"at":"2026-12-14T11:51:01"}
+{"label":"electron-c-paused-hidden","run":2,"seconds":60.9,"procs":8,"cpu_pct":0.46,"private_mb":656.7,"ws_mb":1059.3,"private_ws_mb":420.1,"at":"2026-12-14T11:52:03"}
+{"label":"electron-c-paused-hidden","run":3,"seconds":60.9,"procs":8,"cpu_pct":0.41,"private_mb":645.8,"ws_mb":1048.8,"private_ws_mb":410.9,"at":"2026-12-14T11:53:04"}
+[electron-c-paused-hidden] CPU% 0.52 ± 0.16 | PrivateWS MB 416.87 ± 5.17 | Private(Commit) MB 653.10 ± 6.32 | WS MB 1,055.80 ± 6.06 | procs 8
+[electron/c-after] {"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","hasVideo":true,"paused":true,"t":55.29,"volume":0.5,"muted":false,"quality":"tiny","ad":false,"visibility":"visible","w":1280,"h":684}
+[sys] c-after total CPU% (5s) = 34.4, RAM used = 24.9 GB / 47.9 GB
+[sys] session-end total CPU% (5s) = 33.9, RAM used = 24.6 GB / 47.9 GB
+[sys] session-end-top ego 8.86%
+[sys] session-end-top msedgewebview2 5.55%
+[sys] session-end-top Orca 1.70%
+[sys] session-end-top burst 0.96%
+[sys] session-end-top PickleWindows 0.83%
+[sys] session-end-top ChatGPT 0.68%
+[electron] done

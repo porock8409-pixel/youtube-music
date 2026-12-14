@@ -1,7 +1,7 @@
 # 3. 시제품 구현 범위 (`rust-lite/`)
 
-구성: `src/main.rs`(창·WebView·트레이·이벤트 루프), `src/inject.js`(preload 이식), `src/data.rs`(데이터·이관), `src/smtc.rs`(미디어 키).
-의존성: tao 0.38, wry 0.58(WebView2), tray-icon 0.28(muda 메뉴), image(png), serde_json, windows 0.62.
+구성: `src/main.rs`(창·WebView·트레이·이벤트 루프), `src/inject.js`(preload 이식) + `src/services.js`(검색·라이브러리), `src/data.rs`(데이터·이관·재생목록), `src/smtc.rs`(미디어 키), `src/ui.rs` + `src/bridge.js`(미니 플레이어·가사 팝업, 0.2.0), `src/lyrics.rs`(가사 검색, 0.2.0).
+의존성: tao 0.38, wry 0.58(WebView2), tray-icon 0.28(muda 메뉴), image(png), serde_json, windows 0.62, (0.2.0) ureq 3(native-tls = SChannel), regex-lite, rfd(파일 대화상자).
 
 ## 구현됨
 
@@ -19,9 +19,11 @@
 | 싱글 인스턴스 | 이름 있는 뮤텍스, 두 번째 실행은 기존 창 표시 | |
 | WebView2 런타임 없음 안내 | 시작 때 `webview_version()` 실패 → 안내 창 + 설치 페이지 열기 | `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER`를 없는 폴더로 줘서 흉내: WebView 프로세스 없이 안내 창만 뜸. 실제 런타임 없는 PC는 미시험 |
 
+| 미니 플레이어 · 가사 팝업 6탭 (0.2.0) | 기존 HTML 그대로 두 번째·세 번째 WebView, 가사 LRCLIB→Netease·동기화·싱크 보정, 재생목록 편집·보내기/가져오기, 검색, 라이브러리 가져오기 | [07-mini-lyrics.md](07-mini-lyrics.md) |
+
 ## 빠진 것 (우선순위는 `06-priorities.md`)
 
-미니 플레이어, 가사(LRCLIB/Netease·동기화·싱크 보정·후보 선택), 가사 팝업(검색·라이브러리·재생목록 편집 탭), 재생목록 편집/보내기·가져오기, 내 YouTube 플레이리스트 가져오기, MV→음원 전환, 전역 단축키(Ctrl+M/L), 온보딩 창, 자동 업데이트, 리사이즈 중 pause 방지 해킹(WebView2에서 재현 안 됨 — BrowserView `setBounds` 문제였음), 메인창 커스텀 타이틀바(뒤로/앞으로/홈 — 시제품은 기본 창 틀 사용).
+메인 창 가사 패널(Ctrl+L), 가사 후보 고르기 화면(기존판에도 화면 없음), MV→음원 전환, 전역 단축키(Ctrl+M/L), 온보딩 창, 자동 업데이트, 리사이즈 중 pause 방지 해킹(WebView2에서 재현 안 됨 — BrowserView `setBounds` 문제였음), 메인창 커스텀 타이틀바(뒤로/앞으로/홈 — 시제품은 기본 창 틀 사용).
 
 ## 시험용 환경 변수
 

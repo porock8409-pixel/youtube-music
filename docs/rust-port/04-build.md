@@ -5,13 +5,14 @@
 ```
 cd rust-lite
 cargo build --release      # opt-level="s", lto, codegen-units=1, panic=abort, strip, +crt-static
-cargo test --release       # 4 passed (데이터 이관 2, URL 처리 2)
+cargo test --release       # 10 passed (데이터 이관·재생목록·싱크 4, URL·이스케이프 3, 가사 정리·LRC 3, + 무시된 네트워크 시험 1)
+cargo test --release -- --ignored net_   # 실제 LRCLIB/Netease 호출 (0.2.0)
 ```
 
 | 항목 | 결과 |
 |---|---|
 | release 빌드 | 성공, 경고 0 |
-| exe 크기 | 1,016,320 B (≈0.97 MB, SMTC·CRT 정적 링크 포함. 첫 빌드(SMTC 전, 동적 CRT)는 871,936 B) |
+| exe 크기 | **0.2.0: 1,575,424 B**(ureq+SChannel TLS·regex-lite·rfd 추가). 0.1.0: 1,016,320 B (≈0.97 MB, SMTC·CRT 정적 링크 포함. 첫 빌드(SMTC 전, 동적 CRT)는 871,936 B) |
 | 의존 DLL (`dumpbin /DEPENDENTS`) | user32, kernel32, comctl32, gdi32, shell32, msimg32, ntdll, oleaut32, combase, ole32, imm32, shlwapi, advapi32, dwmapi, bcryptprimitives, api-ms-win-core-winrt/synch — **모두 OS 기본**. vcruntime140.dll 없음(CRT 정적 링크), WebView2Loader.dll 없음(webview2-com이 로더를 정적으로 포함) |
 | 외부 런타임 | Microsoft Edge WebView2 Runtime(Evergreen)만 필요. 없으면 시작 때 안내 창 + 설치 페이지 열기 |
 | 기존판 비교 | Electron 설치본 `YouTube-Music-Setup-3.6.0.exe` 88.6 MB(OneDrive 배포 폴더 기준), 설치 후 Electron 런타임 포함 수백 MB |

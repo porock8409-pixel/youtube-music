@@ -1,38 +1,52 @@
 //! YouTube Music Lite — Electron 판(v3.7.0)의 Windows 경량 시제품. tao(창) + wry(WebView2) + tray-icon.
 //!
 //! 범위: 로그인 유지(별도 WebView2 프로필), 재생, 최소화·트레이 상태 백그라운드 재생, 트레이 메뉴,
-//! 기존판 데이터(즐겨찾기·최근 재생·재생목록) 복사 이관, 광고 스킵·음악 전용 모드·커스텀 큐 재생.
-//! 나머지(미니 플레이어, 가사, 검색 등)는 docs/rust-port/ 우선순위 표 참고.
+//! 기존판 데이터(즐겨찾기·최근 재생·재생목록) 복사 이관, 광고 스킵·음악 전용 모드·커스텀 큐 재생,
+//! 미니 플레이어·가사 팝업(6탭: 가사/재생목록/즐겨찾기/히스토리/검색/라이브러리) — 기존판 HTML 그대로(ui.rs).
+//! 나머지는 docs/rust-port/ 우선순위 표 참고.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod data;
+mod lyrics;
 mod smtc;
+mod ui;
 
 use data::{Song, Store};
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::time::Duration;
 use tao::dpi::LogicalSize;
 use tao::event::{Event, StartCause, WindowEvent};
-use tao::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy};
+use tao::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy, EventLoopWindowTarget};
 use tao::window::{Icon as WindowIcon, Window, WindowBuilder};
-use tray_icon::menu::{CheckMenuItem, Menu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem, Submenu};
+use tray_icon::menu::{CheckMenuItem, ContextMenu, Menu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem, Submenu};
 use tray_icon::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
+use ui::{Kind, UiWin};
 use wry::{MemoryUsageLevel, PageLoadEvent, WebContext, WebView, WebViewBuilder, WebViewBuilderExtWindows, WebViewExtWindows};
 
 const TITLE: &str = "YouTube Music Lite";
 const HOME_URL: &str = "https://www.youtube.com";
 const ICON_PNG: &[u8] = include_bytes!("../../assets/icon.png");
 const INJECT_JS: &str = include_str!("inject.js");
+const SERVICES_JS: &str = include_str!("services.js");
 
 enum UserEvent {
     Ipc(String),
+    UiIpc(Kind, String),
     Tray(TrayIconEvent),
     Menu(MenuEvent),
     PageLoaded,
+    Later(Later),
+    Media(smtc::MediaButton),
+    Lyrics(String, Option<Value>),
+}
+
+#[derive(Clone, Copy)]
+enum Later {
     Unstick,
     HideAfterStart,
-    Media(smtc::MediaButton),
+    HideMini,
+    ClosePopup,
 }
 
 #[derive(Clone)]
@@ -47,22 +61,45 @@ enum Action {
     AudioOnly,
     ShowWindow,
     Quit,
+    // 미니 플레이어·가사
+    ToggleMini,
+    AutoShowMini,
+    MiniExpanded,
+    MiniCorner(&'static str),
+    MiniOpacity(f64),
+    Marquee,
+    OpenPopup,
+    CopyLink,
+    CopyTitle,
+    CloseMini,
+}
+
+/// 검색·라이브러리 요청을 YouTube 페이지에 맡기고 기다리는 중인 것
+enum Pending {
+    Reply(Kind, u64),
+    Import(Kind, u64, String),
 }
 
 struct App {
     window: Window,
     webview: WebView,
+    ctx: WebContext,
+    browser_args: String,
     tray: TrayIcon,
     store: Store,
     proxy: EventLoopProxy<UserEvent>,
     actions: HashMap<MenuId, Action>,
+    /// 미니 플레이어 우클릭 메뉴 (트레이 메뉴를 다시 만들어도 남게 따로 둔다)
+    ctx_actions: HashMap<MenuId, Action>,
     current: Song,
     thumbnail: String,
     playing: bool,
     ad: bool,
+    muted: bool,
+    volume: i64,
+    yt_playlist: Value,
     hidden: bool,
     minimized: bool,
-    queue: Option<(Vec<Song>, usize)>,
     force_play_on_load: bool,
     start_in_tray: bool,
     low_memory_when_hidden: bool,
@@ -70,16 +107,61 @@ struct App {
     /// 재생 복원용 마지막 위치 (videoId, 초)
     last_pos: (String, f64),
     last_pos_saved: std::time::Instant,
+    // 미니 플레이어·가사 팝업
+    mini: Option<UiWin>,
+    popup: Option<UiWin>,
+    popup_tab: String,
+    lyrics: Option<Value>,
+    lyrics_vid: String,
+    lyrics_loading: String,
+    svc_seq: u64,
+    pending: HashMap<u64, Pending>,
 }
 
-fn load_icon() -> (Vec<u8>, u32, u32) {
+pub(crate) fn load_icon() -> (Vec<u8>, u32, u32) {
     let img = image::load_from_memory(ICON_PNG).expect("icon").into_rgba8();
     let (w, h) = img.dimensions();
     (img.into_raw(), w, h)
 }
 
+/// 같은 프로필 폴더를 쓰는 WebView는 브라우저 인자가 같아야 한 환경(브라우저·GPU 프로세스)을 공유한다
+pub(crate) fn common_webview<'a>(b: WebViewBuilder<'a>, browser_args: &str) -> WebViewBuilder<'a> {
+    b.with_additional_browser_args(browser_args)
+        .with_autoplay(true)
+        .with_devtools(cfg!(debug_assertions))
+        .with_new_window_req_handler(|_url, _features| wry::NewWindowResponse::Deny)
+}
+
 fn truncate(s: &str, max: usize) -> String {
     if s.chars().count() > max { s.chars().take(max - 1).collect::<String>() + "…" } else { s.to_string() }
+}
+
+fn html_escape(s: &str) -> String {
+    s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
+}
+
+/// 가사 팝업은 가사 줄을 innerHTML로 넣는다(기존판 그대로) → 넘기기 전에 이스케이프
+fn escape_lyrics(l: &Value) -> Value {
+    let mut l = l.clone();
+    if let Some(p) = l["plain"].as_str().map(html_escape) {
+        l["plain"] = json!(p);
+    }
+    if let Some(a) = l["synced"].as_array_mut() {
+        for line in a {
+            if let Some(t) = line["text"].as_str().map(html_escape) {
+                line["text"] = json!(t);
+            }
+        }
+    }
+    l
+}
+
+fn later(p: &EventLoopProxy<UserEvent>, ms: u64, l: Later) {
+    let p = p.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(ms));
+        let _ = p.send_event(UserEvent::Later(l));
+    });
 }
 
 impl App {
@@ -91,15 +173,74 @@ impl App {
         self.eval(&format!("window.__ytl && window.__ytl.cmd({}, {})", Value::from(name), arg));
     }
 
-    /// 창을 숨기고 WebView를 백그라운드로 보낸다 (렌더링 중단, 오디오는 계속)
+    // ─── 설정 (config.json miniPlayer.* — 기존판과 같은 키. autoShow만 새 키) ───
+    fn mini_cfg(&self, key: &str) -> &Value {
+        &self.store.config["miniPlayer"][key]
+    }
+    fn set_mini_cfg(&mut self, key: &str, v: Value) {
+        if !self.store.config["miniPlayer"].is_object() {
+            self.store.config["miniPlayer"] = json!({});
+        }
+        self.store.config["miniPlayer"][key] = v;
+        self.store.save_config();
+    }
+    fn auto_show_mini(&self) -> bool {
+        self.mini_cfg("autoShow").as_bool() != Some(false)
+    }
+    fn mini_expanded(&self) -> bool {
+        self.mini_cfg("mode").as_str() != Some("compact")
+    }
+    fn mini_opacity(&self) -> f64 {
+        self.mini_cfg("opacity").as_f64().unwrap_or(1.0)
+    }
+    fn mini_corner(&self) -> String {
+        self.mini_cfg("position").as_str().unwrap_or("bottom-left").to_string()
+    }
+
+    fn emit_ui(&self, ch: &str, data: &Value) {
+        for w in [&self.mini, &self.popup].into_iter().flatten() {
+            w.emit(ch, data);
+        }
+    }
+
+    fn media(&self) -> Value {
+        json!({
+            "title": self.current.title, "artist": self.current.artist, "thumbnail": self.thumbnail,
+            "videoId": self.current.video_id, "isPlaying": self.playing, "isMuted": self.muted, "adShowing": self.ad,
+        })
+    }
+
+    fn send_media(&self) {
+        self.emit_ui("media:update", &self.media());
+    }
+
+    fn send_favorite_state(&self) {
+        let fav = !self.current.video_id.is_empty() && self.store.is_favorite(&self.current.video_id);
+        self.emit_ui("favorite:state", &json!(fav));
+    }
+
+    fn broadcast_playlists(&self) {
+        let d = self.store.playlist_update();
+        self.emit_ui("playlist:update", &d);
+        self.emit_ui("queue:update", &json!({ "queue": d["activePlaylist"]["songs"].as_array().cloned().unwrap_or_default(), "index": d["currentIndex"], "active": d["active"] }));
+    }
+
+    /// 미니 플레이어나 가사 팝업이 보일 때만 페이지가 진행률(0.5초)을 보낸다
+    fn update_progress_flag(&self) {
+        self.cmd("progress", Value::Bool(self.mini.is_some() || self.popup.is_some()));
+    }
+
+    // ─── 메인 창 ───
     fn save_position(&mut self) {
         if !self.last_pos.0.is_empty() {
-            self.store.config["lastPosition"] = serde_json::json!({ "videoId": self.last_pos.0, "time": self.last_pos.1 });
+            self.store.config["lastPosition"] = json!({ "videoId": self.last_pos.0, "time": self.last_pos.1 });
             self.store.save_config();
         }
     }
 
-    fn hide_to_tray(&mut self) {
+    /// 창을 숨기고 WebView를 백그라운드로 보낸다 (렌더링 중단, 오디오는 계속).
+    /// 기존판처럼 곡이 있으면 미니 플레이어를 띄운다(설정 '최소화하면 미니 플레이어'가 켜져 있을 때)
+    fn hide_to_tray(&mut self, target: &EventLoopWindowTarget<UserEvent>) {
         self.save_position();
         self.window.set_visible(false);
         let _ = self.webview.set_visible(false);
@@ -107,6 +248,9 @@ impl App {
             let _ = self.webview.set_memory_usage_level(MemoryUsageLevel::Low);
         }
         self.hidden = true;
+        if self.auto_show_mini() && !self.current.title.is_empty() {
+            self.show_mini(target);
+        }
     }
 
     fn show_window(&mut self) {
@@ -117,11 +261,15 @@ impl App {
         self.window.set_focus();
         self.hidden = false;
         self.minimized = false;
+        // 기존판: 메인 창을 다시 열면 미니 플레이어를 숨긴다
+        if self.auto_show_mini() && self.mini.is_some() {
+            self.close_mini(false);
+        }
     }
 
     fn navigate(&mut self, url: &str) {
         let mut u = url.to_string();
-        if self.queue.is_some() {
+        if self.store.queue_active {
             // 커스텀 큐 재생 중엔 YouTube 재생목록 자동재생을 막는다 (기존판 navigateToUrl과 같음)
             u = strip_param(&strip_param(&u, "list"), "index");
         }
@@ -130,32 +278,655 @@ impl App {
         let _ = self.webview.load_url(&u);
     }
 
-    fn play_queue_index(&mut self, idx: usize) {
-        let Some((songs, i)) = self.queue.as_mut() else { return };
-        if songs.is_empty() {
+    /// 화면 갱신을 먼저 하고(기존판 navigate:url의 meta 처리) 이동
+    fn play_song(&mut self, song: &Value, target: Option<&EventLoopWindowTarget<UserEvent>>) {
+        let s = |k: &str| song[k].as_str().unwrap_or("").to_string();
+        let url = s("url");
+        if url.is_empty() {
             return;
         }
-        *i = idx % songs.len();
-        let url = songs[*i].url.clone();
+        if !s("title").is_empty() {
+            let vid = match s("videoId") {
+                v if v.is_empty() => url.split("v=").nth(1).unwrap_or("").split('&').next().unwrap_or("").to_string(),
+                v => v,
+            };
+            self.current = Song { title: s("title"), artist: s("artist"), video_id: vid, url: url.clone() };
+            self.thumbnail = s("thumbnail");
+            self.playing = true;
+            self.store.add_history(&self.current, &self.thumbnail);
+            self.send_media();
+            self.send_favorite_state();
+            self.fetch_lyrics_if_needed();
+            self.rebuild_menu();
+        }
+        let _ = target;
         self.navigate(&url);
     }
 
-    fn on_ipc(&mut self, raw: &str) {
+    fn set_queue_active(&mut self, on: bool) {
+        self.store.queue_active = on;
+        self.cmd("customQueue", Value::Bool(on));
+    }
+
+    fn play_from_playlist(&mut self, index: i64) {
+        let songs = self.store.active_songs();
+        if index < 0 || index as usize >= songs.len() {
+            return;
+        }
+        self.store.pl_index = index;
+        if !self.store.queue_active {
+            self.set_queue_active(true);
+        }
+        self.play_song(&songs[index as usize], None);
+        self.broadcast_playlists();
+    }
+
+    fn queue_step(&mut self, d: i64) -> bool {
+        let n = self.store.active_songs().len() as i64;
+        if !self.store.queue_active || n == 0 {
+            return false;
+        }
+        let i = self.store.pl_index + d;
+        self.play_from_playlist(if i >= n { 0 } else if i < 0 { n - 1 } else { i });
+        true
+    }
+
+    /// 기존판 playPrevFromHistory: 큐가 아니면 최근 재생의 바로 전 곡
+    fn prev_from_history(&mut self) {
+        let hs = &self.store.history;
+        if !self.current.video_id.is_empty() && hs.len() > 1 {
+            let idx = hs.iter().position(|h| h["videoId"].as_str() == Some(&self.current.video_id));
+            let prev = match idx {
+                Some(i) => hs.get(i + 1),
+                None => hs.get(1),
+            };
+            if let Some(p) = prev.cloned() {
+                self.play_song(&p, None);
+                return;
+            }
+        }
+        self.cmd("prev", Value::Null);
+    }
+
+    // ─── 가사 (팝업이 있을 때만 검색 — 기존판은 곡마다 항상 검색) ───
+    fn fetch_lyrics_if_needed(&mut self) {
+        let vid = self.current.video_id.clone();
+        if self.popup.is_none() || vid.is_empty() || self.current.title.is_empty() || vid == self.lyrics_vid || vid == self.lyrics_loading {
+            return;
+        }
+        self.lyrics_loading = vid.clone();
+        let (title, artist) = (self.current.title.clone(), self.current.artist.clone());
+        let saved = self.store.saved_lyrics_selection(&vid);
+        let p = self.proxy.clone();
+        std::thread::spawn(move || {
+            let r = lyrics::search(&title, &artist, saved);
+            let _ = p.send_event(UserEvent::Lyrics(vid, r));
+        });
+    }
+
+    fn send_lyrics(&self) {
+        if let Some(p) = &self.popup {
+            p.emit("lyrics:update", &self.lyrics.as_ref().map(escape_lyrics).unwrap_or(Value::Null));
+            p.emit("lyrics:sync-offset", &json!(self.store.sync_offset(&self.current.video_id)));
+        }
+    }
+
+    // ─── 미니 플레이어 ───
+    fn mini_size(&self) -> (f64, f64) {
+        if self.mini_expanded() { ui::MINI_EXPANDED } else { ui::MINI_COMPACT }
+    }
+
+    fn show_mini(&mut self, target: &EventLoopWindowTarget<UserEvent>) {
+        if let Some(m) = &self.mini {
+            m.window.set_visible(true);
+            m.emit("mini:fadein", &Value::Null);
+            return;
+        }
+        let size = self.mini_size();
+        let Some(m) = ui::build(target, &mut self.ctx, Kind::Mini, size, &self.browser_args, self.proxy.clone(), UserEvent::UiIpc) else { return };
+        let area = ui::work_area(None);
+        let (x, y) = ui::corner_pos(area, m.size_px(), &self.mini_corner(), m.scale());
+        m.set_pos(x, y);
+        m.window.set_visible(true);
+        self.mini = Some(m);
+        self.set_mini_cfg("visible", json!(true));
+        self.update_progress_flag();
+    }
+
+    /// 미니 플레이어를 없앤다 (가사 팝업도 함께 — 기존판 mini:close와 같음)
+    fn close_mini(&mut self, remember: bool) {
+        self.mini = None;
+        self.popup = None;
+        if remember {
+            self.set_mini_cfg("visible", json!(false));
+        }
+        self.update_progress_flag();
+    }
+
+    fn toggle_mini_mode(&mut self) {
+        let mode = if self.mini_expanded() { "compact" } else { "expanded" };
+        self.set_mini_cfg("mode", json!(mode));
+        let size = self.mini_size();
+        if let Some(m) = &self.mini {
+            // 아래쪽 고정으로 커지고 줄어든다 (기존판)
+            let (x, y) = m.pos();
+            let (_, h0) = m.size_px();
+            m.window.set_inner_size(LogicalSize::new(size.0, size.1));
+            let h1 = (size.1 * m.scale()).round() as i32;
+            m.set_pos(x, y + h0 - h1);
+            m.emit("mini:mode", &json!(mode));
+        }
+        self.reposition_popup();
+        self.rebuild_menu();
+    }
+
+    fn set_opacity(&mut self, v: f64) {
+        let v = v.clamp(0.15, 1.0);
+        self.set_mini_cfg("opacity", json!(v));
+        self.emit_ui("mini:opacity-changed", &json!(v));
+    }
+
+    // ─── 가사 팝업 ───
+    fn popup_pos(&self, size_px: (i32, i32), scale: f64) -> (i32, i32) {
+        let Some(m) = &self.mini else {
+            return ui::corner_pos(ui::work_area(None), size_px, &self.mini_corner(), scale);
+        };
+        let (mx, my) = m.pos();
+        let (_, mh) = m.size_px();
+        let (_, ay, _, _) = ui::work_area(Some(m.hwnd()));
+        let gap = (4.0 * scale).round() as i32;
+        // 위에 공간이 없으면 아래로 (기존판 getLyricsPopupPosition)
+        if my - ay < size_px.1 + gap { (mx, my + mh + gap) } else { (mx, my - size_px.1 - gap) }
+    }
+
+    fn reposition_popup(&self) {
+        if let Some(p) = &self.popup {
+            let (x, y) = self.popup_pos(p.size_px(), p.scale());
+            p.set_pos(x, y);
+        }
+    }
+
+    fn open_popup(&mut self, tab: &str, target: &EventLoopWindowTarget<UserEvent>) {
+        self.popup_tab = tab.to_string();
+        if let Some(p) = &self.popup {
+            p.window.set_visible(true);
+            p.emit("popup:tab", &json!(tab));
+            if tab == "history" {
+                p.emit("mini:history", &json!(self.store.history.iter().take(20).collect::<Vec<_>>()));
+            }
+            if tab == "queue" {
+                p.emit("media:update", &self.media());
+                self.broadcast_playlists();
+            }
+            return;
+        }
+        let Some(p) = ui::build(target, &mut self.ctx, Kind::Popup, ui::POPUP, &self.browser_args, self.proxy.clone(), UserEvent::UiIpc) else { return };
+        let (x, y) = self.popup_pos(p.size_px(), p.scale());
+        p.set_pos(x, y);
+        p.window.set_visible(true);
+        self.popup = Some(p);
+        if let Some(m) = &self.mini {
+            m.emit("lyrics:mini-visibility", &json!(true));
+        }
+        self.update_progress_flag();
+        self.fetch_lyrics_if_needed();
+    }
+
+    fn close_popup(&mut self) {
+        if self.popup.take().is_some() {
+            if let Some(m) = &self.mini {
+                m.emit("lyrics:mini-visibility", &json!(false));
+            }
+            self.update_progress_flag();
+        }
+    }
+
+    fn toggle_popup(&mut self, target: &EventLoopWindowTarget<UserEvent>) {
+        if self.popup.is_some() { self.close_popup() } else { self.open_popup("lyrics", target) }
+    }
+
+    fn ui_ready(&self, kind: Kind) {
+        let w = match kind {
+            Kind::Mini => self.mini.as_ref(),
+            Kind::Popup => self.popup.as_ref(),
+        };
+        let Some(w) = w else { return };
+        let op = self.mini_opacity();
+        match kind {
+            Kind::Mini => {
+                w.emit("media:update", &self.media());
+                if !self.yt_playlist.is_null() {
+                    w.emit("media:playlist", &self.yt_playlist);
+                }
+                w.emit("mini:marquee", &json!(self.mini_cfg("marquee").as_bool() != Some(false)));
+                w.emit("mini:marquee-speed", &json!(self.mini_cfg("marqueeSpeed").as_f64().unwrap_or(20.0)));
+                if op < 1.0 {
+                    w.emit("mini:opacity-changed", &json!(op));
+                }
+                w.emit("favorite:state", &json!(self.store.is_favorite(&self.current.video_id)));
+                w.emit("mini:mode", &json!(if self.mini_expanded() { "expanded" } else { "compact" }));
+                w.emit("media:volume-changed", &json!(self.volume));
+                w.emit("media:mute-changed", &json!(self.muted));
+                w.emit("lyrics:mini-visibility", &json!(self.popup.is_some()));
+            }
+            Kind::Popup => {
+                if op < 1.0 {
+                    w.emit("mini:opacity-changed", &json!(op));
+                }
+                w.emit("popup:tab", &json!(self.popup_tab));
+                if self.popup_tab == "history" {
+                    w.emit("mini:history", &json!(self.store.history.iter().take(20).collect::<Vec<_>>()));
+                }
+                w.emit("media:update", &self.media());
+                if self.lyrics_vid == self.current.video_id {
+                    self.send_lyrics();
+                }
+                self.broadcast_playlists();
+            }
+        }
+        self.cmd("progress", Value::Bool(true));
+    }
+
+    fn mini_context_menu(&mut self) {
+        let Some(m) = &self.mini else { return };
+        let has = !self.current.video_id.is_empty();
+        let menu = Menu::new();
+        let mut acts = Vec::new();
+        let _ = menu.append(&MenuItem::new(if has { truncate(&self.current.title, 24) } else { "재생 중인 곡 없음".into() }, false, None));
+        let _ = menu.append(&PredefinedMenuItem::separator());
+        let a = MenuItem::new("곡 링크 복사", has, None);
+        acts.push((a.id().clone(), Action::CopyLink));
+        let _ = menu.append(&a);
+        let a = MenuItem::new("곡 제목 복사", has, None);
+        acts.push((a.id().clone(), Action::CopyTitle));
+        let _ = menu.append(&a);
+        let _ = menu.append(&PredefinedMenuItem::separator());
+        let a = CheckMenuItem::new("가사 팝업", true, self.popup.is_some(), None);
+        acts.push((a.id().clone(), Action::OpenPopup));
+        let _ = menu.append(&a);
+        let a = CheckMenuItem::new("확장 모드", true, self.mini_expanded(), None);
+        acts.push((a.id().clone(), Action::MiniExpanded));
+        let _ = menu.append(&a);
+        let _ = menu.append(&PredefinedMenuItem::separator());
+        let a = MenuItem::new("미니플레이어 닫기", true, None);
+        acts.push((a.id().clone(), Action::CloseMini));
+        let _ = menu.append(&a);
+        let hwnd = m.hwnd();
+        self.ctx_actions = acts.into_iter().collect();
+        unsafe {
+            menu.show_context_menu_for_hwnd(hwnd, None);
+        }
+    }
+
+    fn snap_check(&mut self, kind: Kind) {
+        let Some(w) = (if kind == Kind::Mini { &self.mini } else { &self.popup }) else { return };
+        let (x, y) = w.pos();
+        let size = w.size_px();
+        let area = ui::work_area(Some(w.hwnd()));
+        let sc = w.scale();
+        let mut best: Option<(&str, (i32, i32), f64)> = None;
+        for c in ["top-left", "top-right", "bottom-left", "bottom-right"] {
+            let p = ui::corner_pos(area, size, c, sc);
+            let d = (((x - p.0) as f64).powi(2) + ((y - p.1) as f64).powi(2)).sqrt();
+            if best.is_none_or(|b| d < b.2) {
+                best = Some((c, p, d));
+            }
+        }
+        // 60px 안이면 붙인다 (기존판)
+        if let Some((c, p, d)) = best {
+            if d <= 60.0 * sc {
+                w.set_pos(p.0, p.1);
+                if kind == Kind::Mini {
+                    self.set_mini_cfg("position", json!(c));
+                    self.reposition_popup();
+                    self.rebuild_menu();
+                }
+            }
+        }
+    }
+
+    fn reset_mini_position(&self) {
+        if let Some(m) = &self.mini {
+            let (x, y) = ui::corner_pos(ui::work_area(Some(m.hwnd())), m.size_px(), &self.mini_corner(), m.scale());
+            m.set_pos(x, y);
+            self.reposition_popup();
+        }
+    }
+
+    fn svc(&mut self, kind: &str, args: Value, pending: Pending) {
+        self.svc_seq += 1;
+        let id = self.svc_seq;
+        self.pending.insert(id, pending);
+        self.cmd("svc", json!({ "id": id, "kind": kind, "args": args }));
+    }
+
+    fn reply(&self, kind: Kind, id: u64, v: &Value) {
+        let w = if kind == Kind::Mini { &self.mini } else { &self.popup };
+        if let Some(w) = w {
+            w.resolve(id, v);
+        }
+    }
+
+    // ─── 미니 플레이어·팝업 → 호스트 (기존판 ipcMain 채널) ───
+    fn on_ui_ipc(&mut self, kind: Kind, raw: &str, target: &EventLoopWindowTarget<UserEvent>) {
+        let Ok(msg) = serde_json::from_str::<Value>(raw) else { return };
+        let ch = msg["ch"].as_str().unwrap_or("");
+        let a = msg["a"].as_array().cloned().unwrap_or_default();
+        let arg = |i: usize| a.get(i).cloned().unwrap_or(Value::Null);
+        let req_id = msg["id"].as_u64();
+        let s = |v: &Value, k: &str| v[k].as_str().unwrap_or("").to_string();
+        match ch {
+            "ui:ready" => self.ui_ready(kind),
+            "control:play-pause" => self.cmd("playPause", Value::Null),
+            "control:next" => {
+                self.run_action(Action::Next, target);
+            }
+            "control:prev" => {
+                self.run_action(Action::Prev, target);
+            }
+            "control:seek" => self.cmd("seek", arg(0)),
+            "control:mute-toggle" => self.cmd("muteToggle", Value::Null),
+            "control:volume" => self.cmd("volume", arg(0)),
+            "mini:close" => self.close_mini(true),
+            "mini:hide" => {
+                self.emit_ui("mini:fadeout", &Value::Null);
+                later(&self.proxy, 300, Later::HideMini);
+            }
+            "mini:hide-lyrics" => {
+                if let Some(p) = &self.popup {
+                    p.emit("mini:fadeout", &Value::Null);
+                }
+                if let Some(m) = &self.mini {
+                    m.emit("lyrics:mini-visibility", &json!(false));
+                }
+                later(&self.proxy, 300, Later::ClosePopup);
+            }
+            "lyrics:toggle-mini" => self.toggle_popup(target),
+            "popup:open" => {
+                let tab = arg(0).as_str().unwrap_or("lyrics").to_string();
+                self.open_popup(&tab, target);
+            }
+            "lyrics:adjust-sync" => {
+                let vid = self.current.video_id.clone();
+                if !vid.is_empty() {
+                    let o = self.store.sync_offset(&vid) + arg(0).as_f64().unwrap_or(0.0);
+                    self.store.set_sync_offset(&vid, o);
+                    if let Some(p) = &self.popup {
+                        p.emit("lyrics:sync-offset", &json!(self.store.sync_offset(&vid)));
+                    }
+                }
+            }
+            "lyrics:reset-sync" => {
+                let vid = self.current.video_id.clone();
+                if !vid.is_empty() {
+                    self.store.set_sync_offset(&vid, 0.0);
+                    if let Some(p) = &self.popup {
+                        p.emit("lyrics:sync-offset", &json!(0.0));
+                    }
+                }
+            }
+            "mini:opacity" => {
+                let v = self.mini_opacity() + arg(0).as_f64().unwrap_or(0.0);
+                self.set_opacity(v);
+            }
+            "mini:move" => {
+                let (dx, dy) = (arg(0).as_f64().unwrap_or(0.0), arg(1).as_f64().unwrap_or(0.0));
+                let w = if kind == Kind::Mini { &self.mini } else { &self.popup };
+                if let Some(w) = w {
+                    let sc = w.scale();
+                    let (ddx, ddy) = ((dx * sc).round() as i32, (dy * sc).round() as i32);
+                    let (x, y) = w.pos();
+                    w.set_pos(x + ddx, y + ddy);
+                    // 미니 플레이어를 끌면 가사 팝업도 함께
+                    if kind == Kind::Mini {
+                        if let Some(p) = &self.popup {
+                            let (px, py) = p.pos();
+                            p.set_pos(px + ddx, py + ddy);
+                        }
+                    }
+                }
+            }
+            "mini:toggle-expanded" => self.toggle_mini_mode(),
+            "mini:snap-check" => self.snap_check(kind),
+            "mini:reset-position" => {
+                if kind == Kind::Mini { self.reset_mini_position() } else { self.reposition_popup() }
+            }
+            "mini:context-menu" => self.mini_context_menu(),
+            "navigate:url" => {
+                let url = arg(0).as_str().unwrap_or("").to_string();
+                let mut meta = arg(1);
+                if meta.is_object() {
+                    meta["url"] = json!(url);
+                    self.play_song(&meta, Some(target));
+                } else if !url.is_empty() {
+                    self.navigate(&url);
+                }
+            }
+            "favorite:add" => {
+                if !self.store.is_favorite(&self.current.video_id) {
+                    self.run_action(Action::ToggleFavorite, target);
+                }
+            }
+            "favorite:toggle" => {
+                self.run_action(Action::ToggleFavorite, target);
+            }
+            "favorite:get" => {
+                let favs = self.store.config["favorites"].clone();
+                if let Some(w) = if kind == Kind::Mini { &self.mini } else { &self.popup } {
+                    w.emit("favorite:list", &if favs.is_array() { favs } else { json!([]) });
+                }
+            }
+            "history:get" => {
+                if let Some(w) = if kind == Kind::Mini { &self.mini } else { &self.popup } {
+                    w.emit("mini:history", &json!(self.store.history.iter().take(20).collect::<Vec<_>>()));
+                }
+            }
+            "popup:request-media" => {
+                self.send_media();
+                if !self.yt_playlist.is_null() {
+                    self.emit_ui("media:playlist", &self.yt_playlist);
+                }
+            }
+            // 검색·라이브러리: 로그인된 YouTube 페이지 안에서 처리 (services.js)
+            "search:youtube" => {
+                if let Some(id) = req_id {
+                    self.svc("search", json!([arg(0), arg(1)]), Pending::Reply(kind, id));
+                }
+            }
+            "library:get-playlists" => {
+                if let Some(id) = req_id {
+                    self.svc("library-playlists", json!([]), Pending::Reply(kind, id));
+                }
+            }
+            "library:get-songs" => {
+                if let Some(id) = req_id {
+                    self.svc("library-songs", json!([arg(0)]), Pending::Reply(kind, id));
+                }
+            }
+            "library:import" => {
+                if let Some(id) = req_id {
+                    let o = arg(0);
+                    let name = match s(&o, "name").trim() {
+                        "" => "내 YouTube 플레이리스트".to_string(),
+                        n => n.to_string(),
+                    };
+                    self.svc("library-songs", json!([o["browseId"]]), Pending::Import(kind, id, name));
+                }
+            }
+            // 재생목록 (기존판 playlist:* / queue:* 하위 호환)
+            "playlist:create" => {
+                self.store.create_playlist(&s(&arg(0), "name"));
+                self.after_playlist_change();
+            }
+            "playlist:rename" => {
+                let o = arg(0);
+                self.store.rename_playlist(&s(&o, "id"), &s(&o, "name"));
+                self.after_playlist_change();
+            }
+            "playlist:delete" => {
+                let was = self.store.queue_active;
+                self.store.delete_playlist(&s(&arg(0), "id"));
+                if was && !self.store.queue_active {
+                    self.set_queue_active(false);
+                }
+                self.after_playlist_change();
+            }
+            "playlist:duplicate" => {
+                let o = arg(0);
+                self.store.duplicate_playlist(&s(&o, "id"), &s(&o, "newName"));
+                self.after_playlist_change();
+            }
+            "playlist:select" => {
+                if self.store.select_playlist(&s(&arg(0), "id")) {
+                    self.after_playlist_change();
+                }
+            }
+            "playlist:play" | "queue:play" => self.play_from_playlist(arg(0).as_i64().unwrap_or(-1)),
+            "playlist:add-song" => {
+                let o = arg(0);
+                self.add_songs(&s(&o, "playlistId"), &[o["song"].clone()]);
+            }
+            "playlist:add-bulk" => {
+                let o = arg(0);
+                self.add_songs(&s(&o, "playlistId"), &o["songs"].as_array().cloned().unwrap_or_default());
+            }
+            "playlist:remove-song" => {
+                let o = arg(0);
+                self.remove_song(&s(&o, "playlistId"), &s(&o, "videoId"));
+            }
+            "playlist:reorder" => {
+                let o = arg(0);
+                self.store.reorder_song(&s(&o, "playlistId"), o["fromIdx"].as_i64().unwrap_or(-1), o["toIdx"].as_i64().unwrap_or(-1));
+                self.broadcast_playlists();
+            }
+            "playlist:clear" => {
+                let was = self.store.queue_active;
+                self.store.clear_playlist(&s(&arg(0), "playlistId"));
+                if was && !self.store.queue_active {
+                    self.set_queue_active(false);
+                }
+                self.broadcast_playlists();
+            }
+            "playlist:export" => self.export_playlist(&s(&arg(0), "id")),
+            "playlist:import" => self.import_playlist(),
+            "playlist:get" => self.broadcast_playlists(),
+            "queue:add" | "queue:add-bulk" => {
+                let songs = if ch == "queue:add" { vec![arg(0)] } else { arg(0).as_array().cloned().unwrap_or_default() };
+                if self.store.active_id().is_none() && self.store.playlists().is_empty() {
+                    self.store.create_playlist("내 재생목록");
+                }
+                let id = self.store.active_id().or_else(|| self.store.playlists().first().map(|p| p.id.clone())).unwrap_or_default();
+                self.add_songs(&id, &songs);
+            }
+            "queue:remove" => {
+                if let Some(id) = self.store.active_id() {
+                    self.remove_song(&id, arg(0).as_str().unwrap_or(""));
+                }
+            }
+            "queue:clear" => {
+                if let Some(id) = self.store.active_id() {
+                    self.store.clear_playlist(&id);
+                    self.set_queue_active(false);
+                    self.broadcast_playlists();
+                }
+            }
+            "queue:toggle" => {
+                if !self.store.active_songs().is_empty() {
+                    let on = !self.store.queue_active;
+                    self.set_queue_active(on);
+                    self.broadcast_playlists();
+                    self.rebuild_menu();
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn after_playlist_change(&mut self) {
+        self.broadcast_playlists();
+        self.rebuild_menu();
+    }
+
+    fn add_songs(&mut self, id: &str, songs: &[Value]) -> usize {
+        let was = self.store.queue_active;
+        let n = self.store.add_songs(id, songs);
+        if !was && self.store.queue_active {
+            self.cmd("customQueue", Value::Bool(true));
+        }
+        self.broadcast_playlists();
+        n
+    }
+
+    fn remove_song(&mut self, id: &str, vid: &str) {
+        let was = self.store.queue_active;
+        self.store.remove_song(id, vid);
+        if was && !self.store.queue_active {
+            self.set_queue_active(false);
+        }
+        self.broadcast_playlists();
+    }
+
+    fn export_playlist(&self, id: &str) {
+        let Some((name, data)) = self.store.export_playlist(id) else { return };
+        let safe: String = name.chars().map(|c| if r#"\/:*?"<>|"#.contains(c) { '_' } else { c }).collect();
+        if let Some(path) = rfd::FileDialog::new().set_file_name(format!("{safe}.ytpl.json")).add_filter("Playlist", &["json"]).save_file() {
+            let _ = std::fs::write(path, serde_json::to_vec_pretty(&data).unwrap_or_default());
+        }
+    }
+
+    fn import_playlist(&mut self) {
+        let Some(path) = rfd::FileDialog::new().add_filter("Playlist", &["json"]).pick_file() else { return };
+        if let Some(v) = data::read_json(&path) {
+            if self.store.import_playlist(&v).is_some() {
+                self.after_playlist_change();
+            }
+        }
+    }
+
+    fn on_svc(&mut self, id: u64, result: Value) {
+        match self.pending.remove(&id) {
+            Some(Pending::Reply(k, rid)) => self.reply(k, rid, &result),
+            Some(Pending::Import(k, rid, name)) => {
+                let r = if result["ok"] != Value::Bool(true) {
+                    json!({ "ok": false, "error": result["error"] })
+                } else {
+                    let songs = result["songs"].as_array().cloned().unwrap_or_default();
+                    if songs.is_empty() {
+                        json!({ "ok": false, "error": "곡을 찾을 수 없습니다" })
+                    } else {
+                        let pid = self.store.create_playlist(&name);
+                        self.add_songs(&pid, &songs);
+                        self.rebuild_menu();
+                        json!({ "ok": true, "playlistId": pid, "count": songs.len() })
+                    }
+                };
+                self.reply(k, rid, &r);
+            }
+            None => {}
+        }
+    }
+
+    // ─── YouTube 페이지 → 호스트 ───
+    fn on_ipc(&mut self, raw: &str, target: &EventLoopWindowTarget<UserEvent>) {
         let Ok(msg) = serde_json::from_str::<Value>(raw) else { return };
         let s = |k: &str| msg.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
         match msg.get("t").and_then(|v| v.as_str()) {
             Some("meta") => {
+                let changed = s("videoId") != self.current.video_id || s("title") != self.current.title;
                 self.current = Song { title: s("title"), artist: s("artist"), video_id: s("videoId"), url: String::new() };
                 self.thumbnail = s("thumbnail");
-                self.store.add_history(&self.current, &self.thumbnail);
+                if changed {
+                    self.store.add_history(&self.current, &self.thumbnail);
+                }
                 if let Some(m) = &self.smtc {
                     let _ = m.set_metadata(&self.current.title, &self.current.artist, &self.thumbnail);
                 }
-                if let Some((songs, i)) = self.queue.as_mut() {
-                    if let Some(p) = songs.iter().position(|x| x.video_id == self.current.video_id) {
-                        *i = p;
-                    }
+                if self.store.sync_queue_index(&self.current.video_id) {
+                    self.broadcast_playlists();
                 }
+                self.send_media();
+                self.send_favorite_state();
+                self.fetch_lyrics_if_needed();
                 self.rebuild_menu();
             }
             Some("state") => {
@@ -169,12 +940,9 @@ impl App {
                 if self.playing && self.start_in_tray {
                     // 첫 재생이 시작되고 2초 뒤 트레이로 (페이지를 한 번은 그려야 YouTube 플레이어가 제대로 선다)
                     self.start_in_tray = false;
-                    let p = self.proxy.clone();
-                    std::thread::spawn(move || {
-                        std::thread::sleep(Duration::from_secs(2));
-                        let _ = p.send_event(UserEvent::HideAfterStart);
-                    });
+                    later(&self.proxy, 2000, Later::HideAfterStart);
                 }
+                self.send_media();
                 self.rebuild_menu();
             }
             Some("pos") => {
@@ -186,73 +954,83 @@ impl App {
                     self.save_position();
                 }
             }
-            Some("ad") => self.ad = msg.get("on").and_then(|v| v.as_bool()).unwrap_or(false),
-            Some("ended") => {
-                if let Some((_, i)) = self.queue.as_ref() {
-                    let next = i + 1;
-                    self.play_queue_index(next);
+            Some("prog") => {
+                let mut d = msg.clone();
+                if let Some(o) = d.as_object_mut() {
+                    o.remove("t");
                 }
+                self.emit_ui("media:progress", &d);
+            }
+            Some("vol") => {
+                self.volume = msg["volume"].as_i64().unwrap_or(100);
+                self.muted = msg["muted"].as_bool().unwrap_or(false);
+                self.emit_ui("media:volume-changed", &json!(self.volume));
+                self.emit_ui("media:mute-changed", &json!(self.muted));
+            }
+            Some("plinfo") => {
+                self.yt_playlist = msg["info"].clone();
+                self.emit_ui("media:playlist", &self.yt_playlist);
+            }
+            Some("svc") => self.on_svc(msg["id"].as_u64().unwrap_or(0), msg["result"].clone()),
+            Some("ad") => {
+                self.ad = msg.get("on").and_then(|v| v.as_bool()).unwrap_or(false);
+                self.send_media();
+            }
+            Some("ended") => {
+                self.queue_step(1);
             }
             Some("stuck") if self.hidden || self.minimized => {
                 // 숨긴 페이지가 곡 끝에서 다음 곡으로 못 넘어감 → 3초만 렌더링을 켠다 (기존판 holdYoutubeRendering)
                 unsafe {
                     let _ = self.webview.controller().SetIsVisible(true);
                 }
-                let p = self.proxy.clone();
-                std::thread::spawn(move || {
-                    std::thread::sleep(Duration::from_secs(3));
-                    let _ = p.send_event(UserEvent::Unstick);
-                });
+                later(&self.proxy, 3000, Later::Unstick);
             }
             _ => {}
         }
+        let _ = target;
     }
 
     fn on_page_loaded(&mut self) {
         self.cmd("audioOnly", Value::from(self.store.audio_only()));
-        self.cmd("customQueue", Value::from(self.queue.is_some()));
+        self.cmd("customQueue", Value::from(self.store.queue_active));
+        self.update_progress_flag();
         if self.force_play_on_load {
             self.force_play_on_load = false;
             self.cmd("forcePlay", Value::Null);
         }
     }
 
-    fn run_action(&mut self, a: Action) -> bool {
+    fn run_action(&mut self, a: Action, target: &EventLoopWindowTarget<UserEvent>) -> bool {
         match a {
             Action::PlayPause => self.cmd("playPause", Value::Null),
-            Action::Next => match self.queue.as_ref() {
-                Some((_, i)) => {
-                    let n = i + 1;
-                    self.play_queue_index(n)
+            Action::Next => {
+                if !self.queue_step(1) {
+                    self.cmd("next", Value::Null)
                 }
-                None => self.cmd("next", Value::Null),
-            },
-            Action::Prev => match self.queue.as_ref() {
-                Some((songs, i)) => {
-                    let n = (i + songs.len() - 1) % songs.len().max(1);
-                    self.play_queue_index(n)
+            }
+            Action::Prev => {
+                if !self.queue_step(-1) {
+                    self.prev_from_history()
                 }
-                None => self.cmd("prev", Value::Null),
-            },
+            }
             Action::ToggleFavorite => {
                 if !self.current.video_id.is_empty() {
                     self.store.toggle_favorite(&self.current, &self.thumbnail);
+                    self.send_favorite_state();
                     self.rebuild_menu();
                 }
             }
             Action::Open(url) => self.navigate(&url),
             Action::PlayPlaylist(id) => {
-                if let Some(pl) = self.store.playlists().into_iter().find(|p| p.id == id) {
-                    if !pl.songs.is_empty() {
-                        self.queue = Some((pl.songs, 0));
-                        self.play_queue_index(0);
-                        self.rebuild_menu();
-                    }
+                if self.store.select_playlist(&id) {
+                    self.play_from_playlist(0);
+                    self.rebuild_menu();
                 }
             }
             Action::StopQueue => {
-                self.queue = None;
-                self.cmd("customQueue", Value::Bool(false));
+                self.set_queue_active(false);
+                self.broadcast_playlists();
                 self.rebuild_menu();
             }
             Action::AudioOnly => {
@@ -265,6 +1043,47 @@ impl App {
             Action::Quit => {
                 self.save_position();
                 return true;
+            }
+            Action::ToggleMini => {
+                if self.mini.is_some() { self.close_mini(true) } else { self.show_mini(target) }
+                self.rebuild_menu();
+            }
+            Action::AutoShowMini => {
+                let on = !self.auto_show_mini();
+                self.set_mini_cfg("autoShow", json!(on));
+                self.rebuild_menu();
+            }
+            Action::MiniExpanded => self.toggle_mini_mode(),
+            Action::MiniCorner(c) => {
+                self.set_mini_cfg("position", json!(c));
+                self.reset_mini_position();
+                self.rebuild_menu();
+            }
+            Action::MiniOpacity(v) => {
+                self.set_opacity(v);
+                self.rebuild_menu();
+            }
+            Action::Marquee => {
+                let on = self.mini_cfg("marquee").as_bool() == Some(false);
+                self.set_mini_cfg("marquee", json!(on));
+                if let Some(m) = &self.mini {
+                    m.emit("mini:marquee", &json!(on));
+                }
+                self.rebuild_menu();
+            }
+            Action::OpenPopup => self.toggle_popup(target),
+            Action::CopyLink => {
+                if !self.current.video_id.is_empty() {
+                    ui::set_clipboard(&format!("https://www.youtube.com/watch?v={}", self.current.video_id));
+                }
+            }
+            Action::CopyTitle => {
+                let t = if self.current.artist.is_empty() { self.current.title.clone() } else { format!("{} - {}", self.current.artist, self.current.title) };
+                ui::set_clipboard(&t);
+            }
+            Action::CloseMini => {
+                self.close_mini(true);
+                self.rebuild_menu();
             }
         }
         false
@@ -315,21 +1134,61 @@ impl App {
         let pls = Submenu::new("재생목록 (커스텀 큐)", true);
         let lists = self.store.playlists();
         if lists.is_empty() {
-            let _ = pls.append(&MenuItem::new("(없음 — 기존판에서 이관)", false, None));
+            let _ = pls.append(&MenuItem::new("(없음 — 가사 팝업 '재생목록' 탭에서 만들기)", false, None));
         }
         for p in &lists {
             let _ = pls.append(&add(MenuItem::new(truncate(&format!("{} ({}곡) 재생", p.name, p.songs.len()), 38), true, None), Action::PlayPlaylist(p.id.clone())));
         }
-        if self.queue.is_some() {
+        if self.store.queue_active {
             let _ = pls.append(&PredefinedMenuItem::separator());
             let _ = pls.append(&add(MenuItem::new("큐 재생 끄기", true, None), Action::StopQueue));
         }
         let _ = menu.append(&pls);
         let _ = menu.append(&PredefinedMenuItem::separator());
 
+        // 미니 플레이어 (기존판 설정 메뉴의 미니플레이어 항목 + 끄기 옵션)
+        let mut checks: Vec<(CheckMenuItem, Action)> = Vec::new();
+        let mini = Submenu::new("미니 플레이어", true);
+        let c = CheckMenuItem::new("미니 플레이어 표시", true, self.mini.is_some(), None);
+        let _ = mini.append(&c);
+        checks.push((c, Action::ToggleMini));
+        let c = CheckMenuItem::new("최소화·닫기 때 미니 플레이어 띄우기", true, self.auto_show_mini(), None);
+        let _ = mini.append(&c);
+        checks.push((c, Action::AutoShowMini));
+        let c = CheckMenuItem::new("가사 팝업", true, self.popup.is_some(), None);
+        let _ = mini.append(&c);
+        checks.push((c, Action::OpenPopup));
+        let _ = mini.append(&PredefinedMenuItem::separator());
+        let c = CheckMenuItem::new("확장 모드", true, self.mini_expanded(), None);
+        let _ = mini.append(&c);
+        checks.push((c, Action::MiniExpanded));
+        let c = CheckMenuItem::new("제목 흐르기", true, self.mini_cfg("marquee").as_bool() != Some(false), None);
+        let _ = mini.append(&c);
+        checks.push((c, Action::Marquee));
+        let pos = Submenu::new("위치", true);
+        let cur = self.mini_corner();
+        for (label, c) in [("좌측 상단", "top-left"), ("우측 상단", "top-right"), ("좌측 하단", "bottom-left"), ("우측 하단", "bottom-right")] {
+            let item = CheckMenuItem::new(label, true, cur == c, None);
+            let _ = pos.append(&item);
+            checks.push((item, Action::MiniCorner(c)));
+        }
+        let _ = mini.append(&pos);
+        let op = Submenu::new("투명도", true);
+        let o = self.mini_opacity();
+        for (label, v, lo, hi) in [("100%", 1.0, 0.95, 9.0), ("80%", 0.8, 0.7, 0.95), ("60%", 0.6, 0.5, 0.7), ("40%", 0.4, 0.25, 0.5), ("15%", 0.15, -1.0, 0.25)] {
+            let item = CheckMenuItem::new(label, true, o > lo && o <= hi, None);
+            let _ = op.append(&item);
+            checks.push((item, Action::MiniOpacity(v)));
+        }
+        let _ = mini.append(&op);
+        let _ = menu.append(&mini);
+
         let audio = CheckMenuItem::new("음악 전용 모드 (영상 최저 화질)", true, self.store.audio_only(), None);
-        actions.insert(audio.id().clone(), Action::AudioOnly);
         let _ = menu.append(&audio);
+        checks.push((audio, Action::AudioOnly));
+        for (c, a) in checks {
+            actions.insert(c.id().clone(), a);
+        }
         let mut add = |item: MenuItem, a: Action| {
             actions.insert(item.id().clone(), a);
             item
@@ -409,7 +1268,6 @@ fn main() {
         return;
     }
     if std::env::args().any(|a| a == "--version") {
-        // windows_subsystem=windows라 콘솔 출력은 안 보일 수 있다 → 제목 표시줄/README로 확인
         println!("{} {}", TITLE, env!("CARGO_PKG_VERSION"));
         return;
     }
@@ -448,8 +1306,7 @@ fn main() {
         .build(&event_loop)
         .expect("window");
 
-    // 시작 위치: 환경 변수 > 마지막 재생 곡(자동 재생) > 홈. 기존판의 '재생 복원'과 같은 동작
-    // 재생 위치도 복원: config.lastPosition이 마지막 곡과 같으면 &t=초
+    // 시작 위치: 환경 변수 > 마지막 재생 곡(자동 재생) > 홈. 재생 위치도 복원(config.lastPosition)
     let start_url = std::env::var("YTLITE_START_URL").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| {
         let Some(last) = store.history_songs().into_iter().next() else { return HOME_URL.to_string() };
         let lp = &store.config["lastPosition"];
@@ -460,8 +1317,7 @@ fn main() {
         format!("{}&autoplay=1{t}", last.url)
     });
 
-    // WebView2(Chromium)도 페이지의 mediaSession으로 자체 SMTC 세션을 만든다(런타임 158에서 실측) → 우리 SMTC와 겹치므로
-    // SMTC를 붙일 때는 HardwareMediaKeyHandling을 꺼서 세션을 하나로 만든다(우리 쪽은 커스텀 큐 순서로 다음/이전 처리)
+    // WebView2(Chromium)도 페이지의 mediaSession으로 자체 SMTC 세션을 만든다 → SMTC를 붙일 때는 HardwareMediaKeyHandling을 끈다
     let use_smtc = std::env::var_os("YTLITE_NO_SMTC").is_none();
     let mut browser_args = String::from("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection");
     if use_smtc {
@@ -474,11 +1330,12 @@ fn main() {
 
     let mut ctx = WebContext::new(Some(data::profile_dir()));
     let script = INJECT_JS
+        .replace("/*__SERVICES__*/", SERVICES_JS)
         .replace("__AUDIO_ONLY__", if store.audio_only() { "true" } else { "false" })
         .replace("__CUSTOM_QUEUE__", "false");
     let p_ipc = proxy.clone();
     let p_load = proxy.clone();
-    let webview = WebViewBuilder::new_with_web_context(&mut ctx)
+    let webview = common_webview(WebViewBuilder::new_with_web_context(&mut ctx), &browser_args)
         .with_url(&start_url)
         .with_initialization_script_for_main_only(script, true)
         .with_ipc_handler(move |req| {
@@ -490,10 +1347,6 @@ fn main() {
             }
         })
         .with_navigation_handler(|url| allowed_host(&url))
-        .with_new_window_req_handler(|_url, _features| wry::NewWindowResponse::Deny)
-        .with_additional_browser_args(browser_args)
-        .with_autoplay(true)
-        .with_devtools(cfg!(debug_assertions))
         .with_background_color((15, 15, 15, 255))
         .build(&window)
         .expect("webview (WebView2 런타임 필요)");
@@ -508,23 +1361,36 @@ fn main() {
     let mut app = App {
         window,
         webview,
+        ctx,
+        browser_args,
         tray,
         store,
         proxy,
         actions: HashMap::new(),
+        ctx_actions: HashMap::new(),
         current: Song::default(),
         thumbnail: String::new(),
         playing: false,
         ad: false,
+        muted: false,
+        volume: 100,
+        yt_playlist: Value::Null,
         hidden: false,
         minimized: false,
-        queue: None,
         force_play_on_load: false,
         start_in_tray,
         low_memory_when_hidden: std::env::var_os("YTLITE_NO_LOWMEM").is_none(),
         smtc: None,
         last_pos: (String::new(), 0.0),
         last_pos_saved: std::time::Instant::now(),
+        mini: None,
+        popup: None,
+        popup_tab: "lyrics".into(),
+        lyrics: None,
+        lyrics_vid: String::new(),
+        lyrics_loading: String::new(),
+        svc_seq: 0,
+        pending: HashMap::new(),
     };
     if use_smtc {
         use tao::platform::windows::WindowExtWindows;
@@ -537,19 +1403,31 @@ fn main() {
         }
     }
     app.rebuild_menu();
+    let main_id = app.window.id();
 
-    event_loop.run(move |event, _, control_flow| {
+    event_loop.run(move |event, target, control_flow| {
         *control_flow = ControlFlow::Wait;
         match event {
             Event::NewEvents(StartCause::Init) => {}
-            Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => app.hide_to_tray(),
+            Event::WindowEvent { window_id, event, .. } if window_id != main_id => {
+                // 미니 플레이어·팝업 창 (Alt+F4 등으로 닫기)
+                if matches!(event, WindowEvent::CloseRequested) {
+                    if app.mini.as_ref().is_some_and(|m| m.window.id() == window_id) {
+                        app.close_mini(true);
+                    } else {
+                        app.close_popup();
+                    }
+                    app.rebuild_menu();
+                }
+            }
+            Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => app.hide_to_tray(target),
             Event::WindowEvent { event: WindowEvent::Resized(_), .. } => {
                 let min = app.window.is_minimized();
                 if min && !app.minimized {
                     app.minimized = true;
                     if !app.current.title.is_empty() {
-                        // 기존판과 같이: 곡이 있으면 최소화 = 트레이로
-                        app.hide_to_tray();
+                        // 기존판과 같이: 곡이 있으면 최소화 = 창 숨김 + 미니 플레이어
+                        app.hide_to_tray(target);
                     } else {
                         let _ = app.webview.set_visible(false);
                     }
@@ -558,31 +1436,64 @@ fn main() {
                     let _ = app.webview.set_visible(true);
                 }
             }
-            Event::UserEvent(UserEvent::Ipc(s)) => app.on_ipc(&s),
+            Event::UserEvent(UserEvent::Ipc(s)) => app.on_ipc(&s, target),
+            Event::UserEvent(UserEvent::UiIpc(k, s)) => app.on_ui_ipc(k, &s, target),
             Event::UserEvent(UserEvent::PageLoaded) => app.on_page_loaded(),
-            Event::UserEvent(UserEvent::HideAfterStart) => app.hide_to_tray(),
+            Event::UserEvent(UserEvent::Lyrics(vid, l)) => {
+                if app.lyrics_loading == vid {
+                    app.lyrics_loading.clear();
+                }
+                if vid == app.current.video_id {
+                    app.lyrics = l;
+                    app.lyrics_vid = vid;
+                    app.send_lyrics();
+                }
+            }
             Event::UserEvent(UserEvent::Media(b)) => {
                 use smtc::MediaButton as B;
                 match b {
                     B::Play => app.cmd("play", Value::Null),
                     B::Pause => app.cmd("pause", Value::Null),
-                    B::Next => { app.run_action(Action::Next); }
-                    B::Prev => { app.run_action(Action::Prev); }
-                }
-            }
-            Event::UserEvent(UserEvent::Unstick) => {
-                if app.hidden || app.minimized {
-                    unsafe {
-                        let _ = app.webview.controller().SetIsVisible(false);
+                    B::Next => {
+                        app.run_action(Action::Next, target);
+                    }
+                    B::Prev => {
+                        app.run_action(Action::Prev, target);
                     }
                 }
             }
+            Event::UserEvent(UserEvent::Later(l)) => match l {
+                Later::Unstick => {
+                    if app.hidden || app.minimized {
+                        unsafe {
+                            let _ = app.webview.controller().SetIsVisible(false);
+                        }
+                    }
+                }
+                Later::HideAfterStart => app.hide_to_tray(target),
+                Later::HideMini => {
+                    app.close_mini(true);
+                    app.rebuild_menu();
+                }
+                Later::ClosePopup => {
+                    app.close_popup();
+                    app.rebuild_menu();
+                }
+            },
             Event::UserEvent(UserEvent::Tray(TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. })) => {
-                if app.hidden || app.minimized { app.show_window() } else { app.hide_to_tray() }
+                if app.auto_show_mini() {
+                    // 기존판: 트레이 좌클릭 = 미니 플레이어
+                    app.show_mini(target);
+                    app.rebuild_menu();
+                } else if app.hidden || app.minimized {
+                    app.show_window()
+                } else {
+                    app.hide_to_tray(target)
+                }
             }
             Event::UserEvent(UserEvent::Menu(e)) => {
-                if let Some(a) = app.actions.get(e.id()).cloned() {
-                    if app.run_action(a) {
+                if let Some(a) = app.actions.get(e.id()).or_else(|| app.ctx_actions.get(e.id())).cloned() {
+                    if app.run_action(a, target) {
                         *control_flow = ControlFlow::Exit;
                     }
                 }
@@ -606,5 +1517,11 @@ mod tests {
         assert!(allowed_host("https://www.youtube.com/watch?v=1"));
         assert!(!allowed_host("https://evil-youtube.com/"));
         assert!(!allowed_host("https://youtube.com.evil.net/"));
+    }
+    #[test]
+    fn escapes_lyrics_html() {
+        let l = escape_lyrics(&json!({"plain":"<b>x</b>","synced":[{"time":1.0,"text":"a&<img>"}]}));
+        assert_eq!(l["plain"], "&lt;b&gt;x&lt;/b&gt;");
+        assert_eq!(l["synced"][0]["text"], "a&amp;&lt;img&gt;");
     }
 }

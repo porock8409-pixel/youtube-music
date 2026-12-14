@@ -9,6 +9,8 @@
   // 호스트가 문자열 치환으로 채운다 (음악 전용 모드 기본 ON)
   let audioOnly = __AUDIO_ONLY__
   let customQueueActive = __CUSTOM_QUEUE__
+  // 미니 플레이어·가사 팝업이 보일 때만 진행률을 보낸다 (호스트가 cmd('progress', bool)로 켬)
+  let progressOn = false
 
   // ─── AV1 차단 (음악 전용 모드가 꺼져 있을 때만, document-start) ───
   if (!audioOnly) {
@@ -73,7 +75,17 @@
     v.__ytl = true
     v.addEventListener('play', () => post({ t: 'state', playing: true }))
     v.addEventListener('pause', () => post({ t: 'state', playing: false }))
-    v.addEventListener('loadedmetadata', applyVideoQuality)
+    v.addEventListener('loadedmetadata', () => { applyVideoQuality(); sendProgress(v, true) })
+    v.addEventListener('volumechange', () => emitVolume(v))
+    let lastProg = 0
+    v.addEventListener('timeupdate', () => {
+      if (!progressOn) return
+      const now = Date.now()
+      if (now - lastProg < 500) return
+      lastProg = now
+      sendProgress(v)
+    })
+    emitVolume(v)
     v.addEventListener('ended', () => {
       if (customQueueActive) { post({ t: 'ended' }); return }
       // 숨긴 상태에서 다음 곡으로 못 넘어가는 경우 대비 — 3초 후에도 멈춰 있으면 호스트가 잠깐 그리게 한다
@@ -84,6 +96,43 @@
       }, 3000)
     })
     if (!v.paused) post({ t: 'state', playing: true })
+  }
+
+  // ─── 볼륨·무음, 진행률 (기존판 media:volume-changed / media:mute-changed / media:progress) ───
+  let lastVol = null, lastMuted = null
+  function emitVolume(v) {
+    const muted = v.muted || v.volume === 0
+    const volume = Math.round(v.volume * 100)
+    if (muted !== lastMuted || volume !== lastVol) {
+      lastMuted = muted; lastVol = volume
+      post({ t: 'vol', volume, muted })
+    }
+  }
+  function sendProgress(v, force) {
+    if (!progressOn && !force) return
+    if (!v || !v.duration || isNaN(v.duration)) return
+    post({ t: 'prog', currentTime: v.currentTime, duration: v.duration, percent: (v.currentTime / v.duration) * 100 })
+  }
+
+  // ─── YouTube 재생목록 위치 (기존판 extractPlaylistInfo → media:playlist) ───
+  let lastPl = ''
+  function extractPlaylistInfo() {
+    const url = location.href
+    if (!url.includes('list=')) {
+      if (lastPl !== '') { lastPl = ''; post({ t: 'plinfo', info: null }) }
+      return
+    }
+    let current = 0, total = 0
+    for (const sel of ['#publisher-container .index-message', 'ytd-playlist-panel-renderer .index-message', '#playlist .index-message-wrapper', 'yt-formatted-string.index-message']) {
+      const el = document.querySelector(sel)
+      const m = el && el.textContent.trim().match(/(\d+)\s*[\/of]\s*(\d+)/)
+      if (m) { current = parseInt(m[1]); total = parseInt(m[2]); break }
+    }
+    if (!current) { const im = url.match(/[?&]index=(\d+)/); if (im) current = parseInt(im[1]) }
+    const lm = url.match(/[?&]list=([^&]+)/)
+    const info = { current, total, playlistId: lm ? lm[1] : '' }
+    const k = JSON.stringify(info)
+    if (k !== lastPl) { lastPl = k; post({ t: 'plinfo', info }) }
   }
 
   // ─── 광고 자동 스킵 ───
@@ -129,6 +178,7 @@
     reportPosition()
     attachVideoListeners()
     extractMetadata()
+    extractPlaylistInfo()
     skipAds()
     ensureAutoplay()
     applyVideoQuality()
@@ -155,6 +205,8 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 2000))
   else setTimeout(start, 2000)
+
+/*__SERVICES__*/
 
   // ─── 호스트 → 페이지 명령 ───
   const clickFirst = (sels) => {
@@ -185,6 +237,12 @@
           if (!!arg !== customQueueActive) autonavOffClicked = false
           customQueueActive = !!arg
           break
+        case 'progress':
+          progressOn = !!arg
+          if (progressOn && v) sendProgress(v, true)
+          break
+        case 'seek': if (v) v.currentTime = Number(arg) || 0; break
+        case 'svc': runService(arg); break
         case 'forcePlay':
           [1500, 3000].forEach(ms => setTimeout(() => { const x = document.querySelector('video'); if (x && x.paused) x.play().catch(() => {}) }, ms))
           break

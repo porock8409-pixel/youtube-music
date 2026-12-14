@@ -3,12 +3,16 @@
 //   node cdp.mjs <port> status                → 재생 상태 JSON (URL, paused, currentTime, volume, 화질, visibility)
 //   node cdp.mjs <port> eval "<js expression>"
 //   node cdp.mjs <port> goto <url>
+//   node cdp.mjs <port> targets              → 페이지 목록
 // 측정 구간 중에는 연결하지 않는다(연결 자체의 부하를 빼기 위해) — 구간 앞뒤에만 쓴다.
 const [port, action = 'status', ...rest] = process.argv.slice(2)
 if (!port) { console.error('usage: node cdp.mjs <port> status|eval|goto ...'); process.exit(2) }
 
 const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()
-const page = targets.find(t => t.type === 'page' && /^https:\/\/(www\.)?youtube\.com\//.test(t.url))
+if (action === 'targets') { console.log(JSON.stringify(targets.filter(t => t.type === 'page').map(t => t.url))); process.exit(0) }
+// CDP_URL_MATCH=mini.html 처럼 주면 그 URL을 가진 페이지(미니 플레이어·가사 팝업)에 붙는다
+const match = process.env.CDP_URL_MATCH
+const page = targets.find(t => t.type === 'page' && (match ? t.url.includes(match) : /^https:\/\/(www\.)?youtube\.com\//.test(t.url)))
 if (!page) { console.error('youtube page target not found:', targets.map(t => t.url)); process.exit(1) }
 
 const ws = new WebSocket(page.webSocketDebuggerUrl)
