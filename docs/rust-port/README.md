@@ -19,6 +19,8 @@
 
 0.1.0 요약(미니 플레이어 없음): 숨기고 듣는 상태에서 CPU 0.90 → 0.22%(12코어 정규화), 메모리(Private WS) 505 → 126 MB. 창을 띄우고 재생할 때 CPU는 시제품이 더 높음(1.22 vs 0.90). exe 약 1 MB(기존 설치본 88.6 MB).
 
+시험용 배포 0.3.0: `OneDrive\Developed Apps\YouTubeMusicLite-시제품\YouTubeMusicLite-0.3.0-ecd340c-win-x64.zip` (785,163 B, SHA-256 564fecdd3be7e9b3552d13919f3094b9fa1042fc189abfd71430184907266ae2, exe 1,575,424 B). 0.1.0·0.2.0 파일은 그대로 둠.
+
 시험용 배포 0.2.0: `OneDrive\Developed Apps\YouTubeMusicLite-시제품\YouTubeMusicLite-0.2.0-7ad0e49-win-x64.zip` (784,891 B, SHA-256 f5364003ba42e120107f4ee912b36e9145d8ecd4805ff9596521f9a2622e351f, exe 1,575,424 B). 0.1.0 파일은 그대로 둠.
 
 시험용 배포 0.1.0: `OneDrive\Developed Apps\YouTubeMusicLite-시제품\YouTubeMusicLite-0.1.0-fc3b73c-win-x64.zip` (528,321 B, SHA-256 b8b948e523d722874ba6be34d59a8a1095b089a764a4e3e0e9e492669e6132c7). 공유 링크 없음.
