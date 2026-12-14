@@ -136,26 +136,6 @@ fn truncate(s: &str, max: usize) -> String {
     if s.chars().count() > max { s.chars().take(max - 1).collect::<String>() + "…" } else { s.to_string() }
 }
 
-fn html_escape(s: &str) -> String {
-    s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
-}
-
-/// 가사 팝업은 가사 줄을 innerHTML로 넣는다(기존판 그대로) → 넘기기 전에 이스케이프
-fn escape_lyrics(l: &Value) -> Value {
-    let mut l = l.clone();
-    if let Some(p) = l["plain"].as_str().map(html_escape) {
-        l["plain"] = json!(p);
-    }
-    if let Some(a) = l["synced"].as_array_mut() {
-        for line in a {
-            if let Some(t) = line["text"].as_str().map(html_escape) {
-                line["text"] = json!(t);
-            }
-        }
-    }
-    l
-}
-
 fn later(p: &EventLoopProxy<UserEvent>, ms: u64, l: Later) {
     let p = p.clone();
     std::thread::spawn(move || {
@@ -366,7 +346,7 @@ impl App {
 
     fn send_lyrics(&self) {
         if let Some(p) = &self.popup {
-            p.emit("lyrics:update", &self.lyrics.as_ref().map(escape_lyrics).unwrap_or(Value::Null));
+            p.emit("lyrics:update", self.lyrics.as_ref().unwrap_or(&Value::Null));
             p.emit("lyrics:sync-offset", &json!(self.store.sync_offset(&self.current.video_id)));
         }
     }
@@ -1323,16 +1303,32 @@ fn main() {
     if use_smtc {
         browser_args.push_str(",HardwareMediaKeyHandling");
     }
+    // 진단·조정용: 끌 기능 추가 (같은 --disable-features 안에 넣어야 한다 — 두 번 주면 뒤엣것만 남음)
+    if let Ok(more) = std::env::var("YTLITE_DISABLE_FEATURES") {
+        if !more.is_empty() {
+            browser_args.push(',');
+            browser_args.push_str(&more);
+        }
+    }
     browser_args.push_str(" --autoplay-policy=no-user-gesture-required");
     if let Ok(port) = std::env::var("YTLITE_DEBUG_PORT") {
         browser_args.push_str(&format!(" --remote-debugging-port={port}"));
     }
 
+    // 진단·조정용: YTLITE_EXTRA_ARGS(브라우저 인자 추가), YTLITE_BLOCK_AV1=1/0
+    if let Ok(extra) = std::env::var("YTLITE_EXTRA_ARGS") {
+        browser_args.push(' ');
+        browser_args.push_str(&extra);
+    }
+    // 0.3.0: AV1을 늘 막아 VP9로 받는다. 창을 띄운 재생에서 WebView2(Edge 158)는 같은 144p라도 AV1일 때 렌더러·GPU CPU가 더 높았다
+    // (둘 다 하드웨어 디코더 D3D11VideoDecoder — docs/rust-port/08-cpu-visible.md). 기존판도 음악 전용 모드를 끄면 AV1을 막는다.
+    let block_av1 = std::env::var("YTLITE_BLOCK_AV1").as_deref() != Ok("0");
     let mut ctx = WebContext::new(Some(data::profile_dir()));
     let script = INJECT_JS
         .replace("/*__SERVICES__*/", SERVICES_JS)
         .replace("__AUDIO_ONLY__", if store.audio_only() { "true" } else { "false" })
-        .replace("__CUSTOM_QUEUE__", "false");
+        .replace("__CUSTOM_QUEUE__", "false")
+        .replace("__BLOCK_AV1__", if block_av1 { "true" } else { "false" });
     let p_ipc = proxy.clone();
     let p_load = proxy.clone();
     let webview = common_webview(WebViewBuilder::new_with_web_context(&mut ctx), &browser_args)
@@ -1517,11 +1513,5 @@ mod tests {
         assert!(allowed_host("https://www.youtube.com/watch?v=1"));
         assert!(!allowed_host("https://evil-youtube.com/"));
         assert!(!allowed_host("https://youtube.com.evil.net/"));
-    }
-    #[test]
-    fn escapes_lyrics_html() {
-        let l = escape_lyrics(&json!({"plain":"<b>x</b>","synced":[{"time":1.0,"text":"a&<img>"}]}));
-        assert_eq!(l["plain"], "&lt;b&gt;x&lt;/b&gt;");
-        assert_eq!(l["synced"][0]["text"], "a&amp;&lt;img&gt;");
     }
 }

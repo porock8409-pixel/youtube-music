@@ -12,8 +12,8 @@
   // 미니 플레이어·가사 팝업이 보일 때만 진행률을 보낸다 (호스트가 cmd('progress', bool)로 켬)
   let progressOn = false
 
-  // ─── AV1 차단 (음악 전용 모드가 꺼져 있을 때만, document-start) ───
-  if (!audioOnly) {
+  // ─── AV1 차단 (음악 전용 모드가 꺼져 있을 때, 또는 호스트가 __BLOCK_AV1__로 켤 때. document-start) ───
+  if (!audioOnly || __BLOCK_AV1__) {
     const isAv1 = (t) => typeof t === 'string' && /av01/i.test(t)
     if (window.MediaSource && MediaSource.isTypeSupported) {
       const orig = MediaSource.isTypeSupported.bind(MediaSource)

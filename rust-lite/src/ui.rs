@@ -1,5 +1,5 @@
-//! 미니 플레이어·가사 팝업 창 — 기존판 renderer/mini-player.html, renderer/mini-lyrics-popup.html을
-//! 고치지 않고 두 번째·세 번째 WebView에 그대로 띄운다. 같은 WebView2 환경(같은 프로필·같은 인자)을 써서
+//! 미니 플레이어·가사 팝업 창 — 기존판 renderer/mini-player.html, renderer/mini-lyrics-popup.html의 사본(rust-lite/ui/,
+//! 0.3.0에서 마퀴는 마우스를 올렸을 때만·외부 문자열 이스케이프로 고침)을 두 번째·세 번째 WebView에 띄운다. 같은 WebView2 환경(같은 프로필·같은 인자)을 써서
 //! 브라우저·GPU 프로세스는 YouTube 창과 공유하고, 렌더러만 늘어난다.
 //! 창은 필요할 때 만들고 숨길 때 없앤다 (숨긴 WebView를 남겨 두면 렌더러 메모리를 계속 쥔다).
 
@@ -11,8 +11,8 @@ use tao::window::{Window, WindowBuilder};
 use wry::http::Response;
 use wry::{WebContext, WebView, WebViewBuilder, WebViewBuilderExtWindows};
 
-const MINI_HTML: &str = include_str!("../../renderer/mini-player.html");
-const POPUP_HTML: &str = include_str!("../../renderer/mini-lyrics-popup.html");
+const MINI_HTML: &str = include_str!("../ui/mini-player.html");
+const POPUP_HTML: &str = include_str!("../ui/mini-lyrics-popup.html");
 const BRIDGE_JS: &str = include_str!("bridge.js");
 
 /// 기존판 MINI_SIZES, 가사 팝업 360×320 (DIP)
