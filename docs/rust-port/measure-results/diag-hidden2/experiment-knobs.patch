@@ -1,0 +1,233 @@
+diff --git a/rust-lite/src/inject.js b/rust-lite/src/inject.js
+index 9db4dd9..e6d8925 100644
+--- a/rust-lite/src/inject.js
++++ b/rust-lite/src/inject.js
+@@ -9,8 +9,13 @@
+   // 호스트가 문자열 치환으로 채운다 (음악 전용 모드 기본 ON)
+   let audioOnly = __AUDIO_ONLY__
+   let customQueueActive = __CUSTOM_QUEUE__
+-  // 미니 플레이어·가사 팝업이 보일 때만 진행률을 보낸다 (호스트가 cmd('progress', bool)로 켬)
+-  let progressOn = false
++  // 미니 플레이어·가사 팝업이 보일 때만 진행률을 보낸다 (호스트가 cmd('progress', 간격 ms | 0)으로 켬.
++  // 0.4.0: 미니 플레이어만 떠 있으면 1초(표시가 mm:ss라 충분), 가사 팝업이 열려 있으면 0.5초)
++  let progressMs = 0
++  // 주기 점검(tick) 간격: 창이 보일 때 2초, 숨겼을 때 호스트가 준 값(cmd('hidden'))
++  const TICK_VISIBLE_MS = 2000
++  const TICK_HIDDEN_MS = __HIDDEN_TICK_MS__
++  let tickMs = TICK_VISIBLE_MS
+ 
+   // ─── AV1 차단 (음악 전용 모드가 꺼져 있을 때, 또는 호스트가 __BLOCK_AV1__로 켤 때. document-start) ───
+   if (!audioOnly || __BLOCK_AV1__) {
+@@ -86,13 +91,16 @@
+     for (const ev of ['pause', 'playing', 'waiting', 'stalled', 'emptied', 'error']) v.addEventListener(ev, () => dlog(ev))
+     v.addEventListener('seeking', () => { if (v.currentTime < lastT - 1) dlog('seek-back') })
+     v.addEventListener('timeupdate', () => { lastT = v.currentTime })
+-    v.addEventListener('loadedmetadata', () => { applyVideoQuality(); sendProgress(v, true) })
++    v.addEventListener('loadedmetadata', () => { applyVideoQuality(); sendProgress(v, true); soon() })
++    // 광고 시작·곡 전환을 주기 점검을 기다리지 않고 바로 잡는다 (숨김 상태에서 점검 간격을 늘려도 반응이 늦지 않게)
++    v.addEventListener('playing', () => skipAds())
++    v.addEventListener('durationchange', () => skipAds())
+     v.addEventListener('volumechange', () => emitVolume(v))
+     let lastProg = 0
+     v.addEventListener('timeupdate', () => {
+-      if (!progressOn) return
++      if (!progressMs) return
+       const now = Date.now()
+-      if (now - lastProg < 500) return
++      if (now - lastProg < progressMs - 100) return
+       lastProg = now
+       sendProgress(v)
+     })
+@@ -123,7 +131,7 @@
+     }
+   }
+   function sendProgress(v, force) {
+-    if (!progressOn && !force) return
++    if (!progressMs && !force) return
+     if (!v || !v.duration || isNaN(v.duration)) return
+     post({ t: 'prog', currentTime: v.currentTime, duration: v.duration, percent: (v.currentTime / v.duration) * 100 })
+   }
+@@ -217,7 +225,20 @@
+     post({ t: 'pos', videoId: getVideoId(), time: Math.floor(v.currentTime) })
+   }
+ 
++  // 광고 표시(#movie_player의 ad-showing 클래스)를 바로 감지 — 속성 class 하나만 본다
++  function observeAds() {
++    const p = player()
++    if (!p || p.__ytlObs) return
++    p.__ytlObs = true
++    let was = p.classList.contains('ad-showing') || p.classList.contains('ad-interrupting')
++    new MutationObserver(() => {
++      const ad = p.classList.contains('ad-showing') || p.classList.contains('ad-interrupting')
++      if (ad !== was) { was = ad; skipAds() }
++    }).observe(p, { attributes: true, attributeFilter: ['class'] })
++  }
++
+   function tick() {
++    observeAds()
+     reportPosition()
+     attachVideoListeners()
+     extractMetadata()
+@@ -228,23 +249,34 @@
+   }
+ 
+   // Visibility 위장: Electron 판과 같이 load 이후에만 (document-start에서 하면 숨긴 상태로 다음 곡에 못 넘어감 — 기존판 실측)
++  // 실험(YTLITE_UNSPOOF_HIDDEN=1): 호스트가 창을 숨겼다고 알리면 위장을 풀어 YouTube가 숨김 상태로 보게 한다
++  const UNSPOOF_HIDDEN = __UNSPOOF_HIDDEN__
++  let hostHidden = false
++  const showHidden = () => UNSPOOF_HIDDEN && hostHidden
+   function spoofVisible() {
+     try {
+-      Object.defineProperty(document, 'hidden', { get: () => false, configurable: true })
+-      Object.defineProperty(document, 'visibilityState', { get: () => 'visible', configurable: true })
++      Object.defineProperty(document, 'hidden', { get: () => showHidden(), configurable: true })
++      Object.defineProperty(document, 'visibilityState', { get: () => (showHidden() ? 'hidden' : 'visible'), configurable: true })
+     } catch (_) {}
+   }
+   window.addEventListener('load', spoofVisible)
+ 
++  let tickTimer = null, soonTimer = null
++  function loop() { tick(); tickTimer = setTimeout(loop, tickMs) }
++  function soon() { clearTimeout(soonTimer); soonTimer = setTimeout(tick, 300) }
++  function setTickMs(ms) {
++    if (ms === tickMs) return
++    tickMs = ms
++    if (tickTimer !== null) { clearTimeout(tickTimer); tickTimer = setTimeout(loop, Math.min(ms, 2000)) }
++  }
+   function start() {
+-    setInterval(tick, 2000)
+-    const onLoc = () => { autoplayChecked = false; setTimeout(tick, 300) }
++    const onLoc = () => { autoplayChecked = false; soon() }
+     for (const k of ['pushState', 'replaceState']) {
+       const o = history[k]
+       history[k] = function (...a) { const r = o.apply(this, a); onLoc(); return r }
+     }
+     window.addEventListener('popstate', onLoc)
+-    tick()
++    loop()
+   }
+   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 2000))
+   else setTimeout(start, 2000)
+@@ -281,8 +313,12 @@
+           customQueueActive = !!arg
+           break
+         case 'progress':
+-          progressOn = !!arg
+-          if (progressOn && v) sendProgress(v, true)
++          progressMs = arg === true ? 500 : (Number(arg) || 0)
++          if (progressMs && v) sendProgress(v, true)
++          break
++        case 'hidden':
++          setTickMs(arg ? TICK_HIDDEN_MS : TICK_VISIBLE_MS)
++          if (UNSPOOF_HIDDEN && hostHidden !== !!arg) { hostHidden = !!arg; document.dispatchEvent(new Event('visibilitychange')) }
+           break
+         case 'seek': if (v) v.currentTime = Number(arg) || 0; break
+         case 'svc': runService(arg); break
+diff --git a/rust-lite/src/main.rs b/rust-lite/src/main.rs
+index 5355292..d89ede7 100644
+--- a/rust-lite/src/main.rs
++++ b/rust-lite/src/main.rs
+@@ -103,6 +103,8 @@ struct App {
+     force_play_on_load: bool,
+     start_in_tray: bool,
+     low_memory_when_hidden: bool,
++    /// 미니 플레이어만 떠 있을 때 진행률 간격(ms). 가사 팝업이 열려 있으면 500
++    progress_ms: u64,
+     smtc: Option<smtc::Smtc>,
+     /// 재생 복원용 마지막 위치 (videoId, 초)
+     last_pos: (String, f64),
+@@ -205,9 +207,15 @@ impl App {
+         self.emit_ui("queue:update", &json!({ "queue": d["activePlaylist"]["songs"].as_array().cloned().unwrap_or_default(), "index": d["currentIndex"], "active": d["active"] }));
+     }
+ 
+-    /// 미니 플레이어나 가사 팝업이 보일 때만 페이지가 진행률(0.5초)을 보낸다
++    /// 미니 플레이어나 가사 팝업이 보일 때만 페이지가 진행률을 보낸다 — 가사 팝업(싱크)이 열려 있으면 0.5초, 미니만이면 progress_ms
+     fn update_progress_flag(&self) {
+-        self.cmd("progress", Value::Bool(self.mini.is_some() || self.popup.is_some()));
++        let ms = if self.popup.is_some() { 500 } else if self.mini.is_some() { self.progress_ms } else { 0 };
++        self.cmd("progress", json!(ms));
++    }
++
++    /// 페이지에 숨김 여부를 알린다 (숨겼을 때 주기 점검 간격을 늘림)
++    fn send_hidden(&self) {
++        self.cmd("hidden", Value::Bool(self.hidden || self.minimized));
+     }
+ 
+     // ─── 메인 창 ───
+@@ -228,6 +236,7 @@ impl App {
+             let _ = self.webview.set_memory_usage_level(MemoryUsageLevel::Low);
+         }
+         self.hidden = true;
++        self.send_hidden();
+         if self.auto_show_mini() && !self.current.title.is_empty() {
+             self.show_mini(target);
+         }
+@@ -241,6 +250,7 @@ impl App {
+         self.window.set_focus();
+         self.hidden = false;
+         self.minimized = false;
++        self.send_hidden();
+         // 기존판: 메인 창을 다시 열면 미니 플레이어를 숨긴다
+         if self.auto_show_mini() && self.mini.is_some() {
+             self.close_mini(false);
+@@ -504,7 +514,7 @@ impl App {
+                 self.broadcast_playlists();
+             }
+         }
+-        self.cmd("progress", Value::Bool(true));
++        self.update_progress_flag();
+     }
+ 
+     fn mini_context_menu(&mut self) {
+@@ -988,6 +998,7 @@ impl App {
+         self.cmd("audioOnly", Value::from(self.store.audio_only()));
+         self.cmd("customQueue", Value::from(self.store.queue_active));
+         self.update_progress_flag();
++        self.send_hidden();
+         if self.force_play_on_load {
+             self.force_play_on_load = false;
+             self.cmd("forcePlay", Value::Null);
+@@ -1253,6 +1264,11 @@ fn ensure_webview2() -> bool {
+     false
+ }
+ 
++/// 조정용 환경 변수(숫자). 없거나 잘못되면 기본값
++fn env_u64(key: &str, default: u64) -> u64 {
++    std::env::var(key).ok().and_then(|s| s.parse().ok()).unwrap_or(default)
++}
++
+ fn main() {
+     if std::env::var_os("YTLITE_ALLOW_MULTI").is_none() && !single_instance() {
+         return;
+@@ -1342,7 +1358,9 @@ fn main() {
+         .replace("/*__SERVICES__*/", SERVICES_JS)
+         .replace("__AUDIO_ONLY__", if store.audio_only() { "true" } else { "false" })
+         .replace("__CUSTOM_QUEUE__", "false")
+-        .replace("__BLOCK_AV1__", if block_av1 { "true" } else { "false" });
++        .replace("__BLOCK_AV1__", if block_av1 { "true" } else { "false" })
++        .replace("__UNSPOOF_HIDDEN__", if std::env::var("YTLITE_UNSPOOF_HIDDEN").as_deref() == Ok("1") { "true" } else { "false" })
++        .replace("__HIDDEN_TICK_MS__", &env_u64("YTLITE_HIDDEN_TICK_MS", 2000).to_string());
+     let p_ipc = proxy.clone();
+     let p_load = proxy.clone();
+     let webview = common_webview(WebViewBuilder::new_with_web_context(&mut ctx), &browser_args)
+@@ -1390,6 +1408,7 @@ fn main() {
+         force_play_on_load: false,
+         start_in_tray,
+         low_memory_when_hidden: std::env::var_os("YTLITE_NO_LOWMEM").is_none(),
++        progress_ms: env_u64("YTLITE_PROGRESS_MS", 500),
+         smtc: None,
+         last_pos: (String::new(), 0.0),
+         last_pos_saved: std::time::Instant::now(),
+@@ -1440,10 +1459,12 @@ fn main() {
+                         app.hide_to_tray(target);
+                     } else {
+                         let _ = app.webview.set_visible(false);
++                        app.send_hidden();
+                     }
+                 } else if !min && app.minimized && !app.hidden {
+                     app.minimized = false;
+                     let _ = app.webview.set_visible(true);
++                    app.send_hidden();
+                 }
+             }
+             Event::UserEvent(UserEvent::Ipc(s)) => app.on_ipc(&s, target),

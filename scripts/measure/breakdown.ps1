@@ -17,6 +17,6 @@ foreach ($p in $procs) {
   $pct = ($g.TotalProcessorTime.TotalMilliseconds - $a[[int]$p.ProcessId]) / ($ms * $cores) * 100; $total += $pct
   $type = if ($p.CommandLine -match '--type=([\w-]+)') { $Matches[1] } else { 'main' }
   $sub = if ($p.CommandLine -match '--utility-sub-type=([\w.]+)') { $Matches[1] } elseif ($p.CommandLine -match '--renderer-client-id=(\d+)') { 'client ' + $Matches[1] } else { '' }
-  '{0,-8} {1,-14} {2,-40} {3,6:N3}%' -f $p.ProcessId, $type, $sub, $pct
+  '{0,-8} {1,-14} {2,-40} {3,6:N3}%  ws={4:N0}MB' -f $p.ProcessId, $type, $sub, $pct, ($g.WorkingSet64 / 1MB)
 }
 'TOTAL {0:N3}%' -f $total

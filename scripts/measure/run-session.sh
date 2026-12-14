@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # 한 앱의 3개 상태를 차례로 측정한다. 두 앱을 동시에 띄우지 않는다(순차 실행).
 #   bash scripts/measure/run-session.sh electron|lite <out-dir> [warmup] [runs] [seconds]
+#   시제품의 다른 빌드: EXE=<경로>/ytmusic-lite.exe (파일 이름은 ytmusic-lite.exe여야 프로세스를 찾는다)
 # 조건: 같은 곡(dQw4w9WgXcQ, loop), 같은 볼륨(video.volume=0.5), 음악 전용 모드 기본값(ON, 최저 화질) 양쪽 동일,
 #       YouTube 뷰포트 1280x684(기존판 1280x720 창 - 타이틀바 36), 비로그인 별도 프로필(스크래치), 원격 디버깅 포트 켬(양쪽).
 # 상태: a=재생+창 표시, b=재생+최소화(→둘 다 메인 창을 숨기고 미니 플레이어(확장 모드)를 띄움. 시제품 0.2.0부터 같은 조건), c=일시정지(숨김 상태 유지)
@@ -12,7 +13,7 @@ VID=dQw4w9WgXcQ
 PS="powershell -NoProfile -ExecutionPolicy Bypass -File"
 WIN="$PS $ROOT/scripts/measure/win.ps1"
 MEAS="$PS $ROOT/scripts/measure/measure.ps1"
-CDP="node $ROOT/scripts/measure/cdp.mjs"
+CDP="timeout 30 node $ROOT/scripts/measure/cdp.mjs"
 PROFILE="$OUT/profile-$APP"; rm -rf "$PROFILE"; mkdir -p "$PROFILE"
 
 if [ "$APP" = electron ]; then
@@ -26,7 +27,7 @@ else
   if [ -n "${LITE_CONFIG:-}" ]; then mkdir -p "$PROFILE/data"; echo "$LITE_CONFIG" > "$PROFILE/data/config.json"; fi
   (YTLITE_DATA_DIR=$(cygpath -w "$PROFILE/data") YTLITE_PROFILE_DIR=$(cygpath -w "$PROFILE/wv2") YTLITE_LEGACY_DIR='C:\nonexistent' \
    YTLITE_DEBUG_PORT=$PORT YTLITE_INNER=1280x684 YTLITE_START_URL="https://www.youtube.com/watch?v=$VID" \
-   "$ROOT/rust-lite/target/release/ytmusic-lite.exe" > "$OUT/$APP.log" 2>&1 &)
+   "${EXE:-$ROOT/rust-lite/target/release/ytmusic-lite.exe}" > "$OUT/$APP.log" 2>&1 &)
 fi
 sleep 20
 ROOTPID=$(powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='$PROC.exe'\" | Where-Object { (Get-Process -Id \$_.ParentProcessId -ErrorAction SilentlyContinue).ProcessName -ne '$PROC' } | Select-Object -First 1 -ExpandProperty ProcessId")

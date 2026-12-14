@@ -1,0 +1,178 @@
+== base030  ok=1 exe=ytmusic-lite.exe cfg='' extra='' feat='' 14:07:42
+17698176 "YouTube Music Lite" -> minimize
+b-before sysCPU 68.0 "{\"paused\":false,\"t\":38,\"ad\":false,\"frames\":293,\"dropped\":0,\"codecs\":\"vp09.00.51.08.01.01.01.01.00 (278) / opus (251)\",\"res\":\"256x144@25 / 256x144@25\",\"vis\":\"visible\",\"url\":\"outube.com/watch?v=dQw4w9WgXcQ\"}"
+32860    main                                                     0.002%  ws=45MB
+44648    main                                                     0.041%  ws=134MB
+50468    crashpad-handler                                           0.000%  ws=13MB
+48100    gpu-process                                              0.033%  ws=172MB
+61504    utility        network.mojom.NetworkService              0.022%  ws=49MB
+29252    utility        storage.mojom.StorageService              0.000%  ws=20MB
+59948    renderer       client 6                                  0.148%  ws=234MB
+42768    utility        audio.mojom.AudioService                  0.028%  ws=26MB
+59380    renderer       client 9                                  0.000%  ws=18MB
+61828    renderer       client 12                                 0.026%  ws=66MB
+TOTAL 0.299%
+b-after sysCPU 33.8 "{\"paused\":false,\"t\":105.2,\"ad\":false,\"frames\":293,\"dropped\":0,\"codecs\":\"vp09.00.51.08.01.01.01.01.00 (278) / opus (251)\",\"res\":\"256x144@25 / 256x144@25\",\"vis\":\"visible\",\"url\":\"outube.com/watch?v=dQw4w9WgXcQ\"}"
+37490928 "YouTube Music Lite 미니 플레이어" visible=True iconic=False
+17698176 "YouTube Music Lite" visible=False iconic=True
+24843218 "MSCTFIME UI" visible=False iconic=False
+16845364 "Default IME" visible=False iconic=False
+c-before sysCPU 38.4
+32860    main                                                     0.000%  ws=44MB
+44648    main                                                     0.011%  ws=135MB
+50468    crashpad-handler                                           0.000%  ws=13MB
+48100    gpu-process                                              0.000%  ws=167MB
+61504    utility        network.mojom.NetworkService              0.004%  ws=49MB
+29252    utility        storage.mojom.StorageService              0.000%  ws=20MB
+59948    renderer       client 6                                  0.002%  ws=201MB
+42768    utility        audio.mojom.AudioService                  0.000%  ws=26MB
+59380    renderer       client 9                                  0.000%  ws=18MB
+61828    renderer       client 12                                 0.000%  ws=66MB
+TOTAL 0.017%
+c-after sysCPU 57.7 "{\"paused\":true,\"t\":105.9,\"ad\":false,\"frames\":293,\"dropped\":0,\"codecs\":\"vp09.00.51.08.01.01.01.01.00 (278) / opus (251)\",\"res\":\"256x144@25 / 256x144@25\",\"vis\":\"visible\",\"url\":\"outube.com/watch?v=dQw4w9WgXcQ\"}"
+== base030-r1  ok=1 exe=ytmusic-lite.exe cfg='' extra='' feat='' 14:15:14
+10229024 "YouTube Music Lite" -> minimize
+b-before sysCPU 54.4 "{\"paused\":false,\"t\":37.6,\"ad\":false,\"frames\":286,\"dropped\":1,\"codecs\":\"vp09.00.51.08.01.01.01.01.00 (278) / opus (251)\",\"res\":\"256x144@25 / 256x144@25\",\"vis\":\"visible\",\"url\":\"outube.com/watch?v=dQw4w9WgXcQ\"}"
+65156    main                                                     0.007%  ws=44MB
+42612    main                                                     0.059%  ws=135MB
+13556    crashpad-handler                                           0.000%  ws=13MB
+44940    gpu-process                                              0.030%  ws=207MB
+31384    utility        network.mojom.NetworkService              0.011%  ws=50MB
+63288    utility        storage.mojom.StorageService              0.000%  ws=20MB
+64396    renderer       client 6                                  0.076%  ws=231MB
+62844    utility        audio.mojom.AudioService                  0.050%  ws=26MB
+36272    renderer       client 9                                  0.000%  ws=17MB
+40124    renderer       client 12                                 0.046%  ws=63MB
+TOTAL 0.278%
+b-after sysCPU 39.8 "{\"paused\":false,\"t\":105,\"ad\":false,\"frames\":286,\"dropped\":1,\"codecs\":\"vp09.00.51.08.01.01.01.01.00 (278) / opus (251)\",\"res\":\"256x144@25 / 256x144@25\",\"vis\":\"visible\",\"url\":\"outube.com/watch?v=dQw4w9WgXcQ\"}"
+6690794 "YouTube Music Lite 미니 플레이어" visible=True iconic=False
+10229024 "YouTube Music Lite" visible=False iconic=True
+35392412 "MSCTFIME UI" visible=False iconic=False
+11277820 "Default IME" visible=False iconic=False
+c-before sysCPU 93.0
+65156    main                                                     0.000%  ws=43MB
+42612    main                                                     0.002%  ws=135MB
+13556    crashpad-handler                                           0.000%  ws=13MB
+44940    gpu-process                                              0.000%  ws=203MB
+31384    utility        network.mojom.NetworkService              0.004%  ws=49MB
+63288    utility        storage.mojom.StorageService              0.000%  ws=20MB
+64396    renderer       client 6                                  0.063%  ws=180MB
+62844    utility        audio.mojom.AudioService                  0.000%  ws=26MB
+36272    renderer       client 9                                  0.000%  ws=18MB
+40124    renderer       client 12                                 0.000%  ws=63MB
+TOTAL 0.069%
+c-after sysCPU 44.3 "{\"paused\":true,\"t\":105.7,\"ad\":false,\"frames\":286,\"dropped\":1,\"codecs\":\"vp09.00.51.08.01.01.01.01.00 (278) / opus (251)\",\"res\":\"256x144@25 / 256x144@25\",\"vis\":\"visible\",\"url\":\"outube.com/watch?v=dQw4w9WgXcQ\"}"
+== lowmemoff-r1  ok=1 exe=ytmusic-lite.exe cfg='' extra='' feat='' 14:19:08
+45092446 "YouTube Music Lite" -> minimize
+b-before sysCPU 53.1 "{\"paused\":false,\"t\":41.6,\"ad\":false,\"frames\":383,\"dropped\":14,\"codecs\":\"vp09.00.51.08.01.01.01.01.00 (278) / opus (251)\",\"res\":\"256x144@25 / 256x144@25\",\"vis\":\"visible\",\"url\":\"outube.com/watch?v=dQw4w9WgXcQ\"}"
+58680    main                                                     0.002%  ws=43MB
+46084    main                                                     0.043%  ws=133MB
+61632    crashpad-handler                                           0.000%  ws=13MB
+37024    gpu-process                                              0.030%  ws=205MB
+50468    utility        network.mojom.NetworkService              0.017%  ws=49MB
+63880    utility        storage.mojom.StorageService              0.000%  ws=20MB
+23884    renderer       client 6                                  0.143%  ws=402MB
+19432    utility        audio.mojom.AudioService                  0.026%  ws=26MB
+51484    renderer       client 11                                 0.009%  ws=68MB
+TOTAL 0.271%
+b-after sysCPU 59.3 "{\"paused\":false,\"t\":109,\"ad\":false,\"frames\":383,\"dropped\":14,\"codecs\":\"vp09.00.51.08.01.01.01.01.00 (278) / opus (251)\",\"res\":\"256x144@25 / 256x144@25\",\"vis\":\"visible\",\"url\":\"outube.com/watch?v=dQw4w9WgXcQ\"}"
+25367506 "YouTube Music Lite 미니 플레이어" visible=True iconic=False
+45092446 "YouTube Music Lite" visible=False iconic=True
+52826328 "MSCTFIME UI" visible=False iconic=False
+34412068 "Default IME" visible=False iconic=False
+c-before sysCPU 51.4
+58680    main                                                     0.002%  ws=43MB
+46084    main                                                     0.017%  ws=133MB
+61632    crashpad-handler                                           0.000%  ws=13MB
+37024    gpu-process                                              0.000%  ws=196MB
+50468    utility        network.mojom.NetworkService              0.000%  ws=49MB
+63880    utility        storage.mojom.StorageService              0.000%  ws=20MB
+23884    renderer       client 6                                  0.009%  ws=317MB
+19432    utility        audio.mojom.AudioService                  0.000%  ws=26MB
+51484    renderer       client 11                                 0.000%  ws=66MB
+TOTAL 0.028%
+c-after sysCPU 94.4 "{\"paused\":true,\"t\":109.8,\"ad\":false,\"frames\":383,\"dropped\":14,\"codecs\":\"vp09.00.51.08.01.01.01.01.00 (278) / opus (251)\",\"res\":\"256x144@25 / 256x144@25\",\"vis\":\"visible\",\"url\":\"outube.com/watch?v=dQw4w9WgXcQ\"}"
+== base030-r2  ok=1 exe=ytmusic-lite.exe cfg='' extra='' feat='' 14:22:45
+58462124 "YouTube Music Lite" -> minimize
+b-before sysCPU 99.9 "{\"paused\":false,\"t\":39.4,\"ad\":false,\"frames\":313,\"dropped\":3,\"codecs\":\"vp09.00.51.08.01.01.01.01.00 (278) / opus (251)\",\"res\":\"256x144@25 / 256x144@25\",\"vis\":\"visible\",\"url\":\"outube.com/watch?v=dQw4w9WgXcQ\"}"
+24052    main                                                     0.000%  ws=43MB
+43764    main                                                     0.048%  ws=134MB
+33220    crashpad-handler                                           0.000%  ws=13MB
+46576    gpu-process                                              0.050%  ws=237MB
+41076    utility        network.mojom.NetworkService              0.011%  ws=49MB
+49420    utility        storage.mojom.StorageService              0.000%  ws=20MB
+45184    renderer       client 6                                  0.059%  ws=240MB
+59520    utility        audio.mojom.AudioService                  0.028%  ws=26MB
+52576    renderer       client 9                                  0.002%  ws=18MB
+63008    renderer       client 12                                 0.061%  ws=68MB
+TOTAL 0.258%
+b-after sysCPU 52.2 "{\"paused\":false,\"t\":107.5,\"ad\":false,\"frames\":313,\"dropped\":3,\"codecs\":\"vp09.00.51.08.01.01.01.01.00 (278) / opus (251)\",\"res\":\"256x144@25 / 256x144@25\",\"vis\":\"visible\",\"url\":\"outube.com/watch?v=dQw4w9WgXcQ\"}"
+45420126 "YouTube Music Lite 미니 플레이어" visible=True iconic=False
+58462124 "YouTube Music Lite" visible=False iconic=True
+4983494 "MSCTFIME UI" visible=False iconic=False
+40178436 "Default IME" visible=False iconic=False
+c-before sysCPU 78.3
+24052    main                                                     0.000%  ws=43MB
+43764    main                                                     0.013%  ws=134MB
+33220    crashpad-handler                                           0.000%  ws=13MB
+46576    gpu-process                                              0.004%  ws=230MB
+41076    utility        network.mojom.NetworkService              0.002%  ws=49MB
+49420    utility        storage.mojom.StorageService              0.000%  ws=20MB
+45184    renderer       client 6                                  0.002%  ws=214MB
+59520    utility        audio.mojom.AudioService                  0.000%  ws=25MB
+52576    renderer       client 9                                  0.000%  ws=18MB
+63008    renderer       client 12                                 0.000%  ws=68MB
+TOTAL 0.022%
+c-after sysCPU 73.1 "{\"paused\":true,\"t\":108.3,\"ad\":false,\"frames\":313,\"dropped\":3,\"codecs\":\"vp09.00.51.08.01.01.01.01.00 (278) / opus (251)\",\"res\":\"256x144@25 / 256x144@25\",\"vis\":\"visible\",\"url\":\"outube.com/watch?v=dQw4w9WgXcQ\"}"
+== lowmemoff-r2  ok=1 exe=ytmusic-lite.exe cfg='' extra='' feat='' 14:26:28
+2885374 "YouTube Music Lite" -> minimize
+b-before sysCPU 100.0 "{\"paused\":false,\"t\":46.2,\"ad\":false,\"frames\":421,\"dropped\":3,\"codecs\":\"vp09.00.51.08.01.01.01.01.00 (278) / opus (251)\",\"res\":\"256x144@25 / 256x144@25\",\"vis\":\"visible\",\"url\":\"outube.com/watch?v=dQw4w9WgXcQ\"}"
+40572    main                                                     0.020%  ws=43MB
+54436    main                                                     0.056%  ws=134MB
+44468    crashpad-handler                                           0.000%  ws=13MB
+19640    gpu-process                                              0.041%  ws=211MB
+35476    utility        network.mojom.NetworkService              0.004%  ws=49MB
+43440    utility        storage.mojom.StorageService              0.000%  ws=20MB
+8652     renderer       client 6                                  0.122%  ws=413MB
+49220    utility        audio.mojom.AudioService                  0.022%  ws=26MB
+56188    renderer       client 9                                  0.000%  ws=58MB
+43936    renderer       client 12                                 0.039%  ws=68MB
+TOTAL 0.304%
+b-after sysCPU 49.2 "{\"paused\":false,\"t\":115.4,\"ad\":false,\"frames\":421,\"dropped\":3,\"codecs\":\"vp09.00.51.08.01.01.01.01.00 (278) / opus (251)\",\"res\":\"256x144@25 / 256x144@25\",\"vis\":\"visible\",\"url\":\"outube.com/watch?v=dQw4w9WgXcQ\"}"
+2101366 "YouTube Music Lite 미니 플레이어" visible=True iconic=False
+2885374 "YouTube Music Lite" visible=False iconic=True
+78909440 "MSCTFIME UI" visible=False iconic=False
+22287626 "Default IME" visible=False iconic=False
+c-before sysCPU 52.3
+40572    main                                                     0.000%  ws=43MB
+54436    main                                                     0.009%  ws=134MB
+44468    crashpad-handler                                           0.000%  ws=13MB
+19640    gpu-process                                              0.000%  ws=207MB
+35476    utility        network.mojom.NetworkService              0.002%  ws=48MB
+43440    utility        storage.mojom.StorageService              0.000%  ws=20MB
+8652     renderer       client 6                                  0.002%  ws=336MB
+49220    utility        audio.mojom.AudioService                  0.000%  ws=25MB
+56188    renderer       client 9                                  0.000%  ws=58MB
+43936    renderer       client 12                                 0.000%  ws=68MB
+TOTAL 0.013%
+c-after sysCPU 91.8 "{\"paused\":true,\"t\":116.3,\"ad\":false,\"frames\":421,\"dropped\":3,\"codecs\":\"vp09.00.51.08.01.01.01.01.00 (278) / opus (251)\",\"res\":\"256x144@25 / 256x144@25\",\"vis\":\"visible\",\"url\":\"outube.com/watch?v=dQw4w9WgXcQ\"}"
+== base030-r3  ok=1 exe=ytmusic-lite.exe cfg='' extra='' feat='' 14:30:24
+8198250 "YouTube Music Lite" -> minimize
+b-before sysCPU 99.9 "{\"paused\":false,\"t\":52,\"ad\":false,\"frames\":595,\"dropped\":3,\"codecs\":\"vp09.00.51.08.01.01.01.01.00 (278) / opus (251)\",\"res\":\"256x144@25 / 256x144@25\",\"vis\":\"visible\",\"url\":\"outube.com/watch?v=dQw4w9WgXcQ\"}"
+14072    main                                                     0.013%  ws=44MB
+31808    main                                                     0.037%  ws=138MB
+54836    crashpad-handler                                           0.000%  ws=13MB
+53352    gpu-process                                              0.035%  ws=205MB
+38076    utility        network.mojom.NetworkService              0.011%  ws=49MB
+64308    utility        storage.mojom.StorageService              0.000%  ws=20MB
+60168    renderer       client 6                                  0.152%  ws=226MB
+58208    utility        audio.mojom.AudioService                  0.035%  ws=26MB
+34880    renderer       client 9                                  0.000%  ws=18MB
+63300    renderer       client 12                                 0.020%  ws=63MB
+TOTAL 0.302%
+b-after sysCPU 100.0 "{\"paused\":false,\"t\":122.9,\"ad\":false,\"frames\":595,\"dropped\":3,\"codecs\":\"vp09.00.51.08.01.01.01.01.00 (278) / opus (251)\",\"res\":\"256x144@25 / 256x144@25\",\"vis\":\"visible\",\"url\":\"outube.com/watch?v=dQw4w9WgXcQ\"}"
+57610722 "YouTube Music Lite 미니 플레이어" visible=True iconic=False
+8198250 "YouTube Music Lite" visible=False iconic=True
+34608676 "MSCTFIME UI" visible=False iconic=False
+5641492 "Default IME" visible=False iconic=False
+c-before sysCPU 99.6

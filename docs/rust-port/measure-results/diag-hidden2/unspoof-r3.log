@@ -1,0 +1,16 @@
+[ytlite] ad-start {"t":1.9,"dur":60.1,"vid":"dQw4w9WgXcQ"}
+[ytlite] ad-seek {"t":1.9,"dur":60.1}
+[ytlite] waiting {"t":0,"dur":0,"ad":true,"vid":"dQw4w9WgXcQ"}
+[ytlite] emptied {"t":0,"dur":0,"ad":true,"vid":"dQw4w9WgXcQ"}
+[ytlite] waiting {"t":0,"dur":0,"ad":true,"vid":"dQw4w9WgXcQ"}
+[ytlite] ad-seek {"t":0,"dur":142}
+[ytlite] ad-seek {"t":142,"dur":142.9}
+[ytlite] pause {"t":142.9,"dur":142.9,"ad":true,"vid":"dQw4w9WgXcQ"}
+[ytlite] waiting {"t":142.9,"dur":142.9,"ad":true,"vid":"dQw4w9WgXcQ"}
+[ytlite] ad-end {"t":0,"dur":0,"vid":"dQw4w9WgXcQ"}
+[ytlite] emptied {"t":0,"dur":0,"ad":false,"vid":"dQw4w9WgXcQ"}
+[ytlite] waiting {"t":0,"dur":0,"ad":false,"vid":"dQw4w9WgXcQ"}
+[ytlite] emptied {"t":0,"dur":0,"ad":false,"vid":"dQw4w9WgXcQ"}
+[ytlite] waiting {"t":0,"dur":0,"ad":false,"vid":"dQw4w9WgXcQ"}
+[ytlite] playing {"t":0,"dur":213.1,"ad":false,"vid":"dQw4w9WgXcQ"}
+[ytlite] pause {"t":107.7,"dur":213.1,"ad":false,"vid":"dQw4w9WgXcQ"}
