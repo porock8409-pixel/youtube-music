@@ -14,10 +14,10 @@
 | 광고 스킵, 음악 전용 모드, YouTube 자동재생 유지, 곡 끝 멈춤 안전망 | preload.js 로직 이식 | 음악 전용 모드: `quality: "tiny"` 확인 |
 | 커스텀 큐 재생 | playlists.json 재생목록 → 곡 끝(`ended`) 때 다음 곡, 다음/이전도 큐 순서, 큐 중 YouTube 자동재생 OFF | 합성 데이터 단위 테스트만(실재생 큐 순환은 미확인) |
 | 기존 데이터 이관 | 첫 실행 때 `%APPDATA%\youtube-music\*.json` 복사(읽기 전용), queue.json 변환 | `cargo test` 4건 통과(원본 바이트 불변 확인 포함). 이 PC엔 기존 데이터 없음 |
-| 미디어 키/SMTC | `ISystemMediaTransportControlsInterop::GetForWindow` → 재생/일시정지/다음/이전 + 제목·아티스트·썸네일 | `05-measurement.md` 끝 "추가 확인" 참고 |
-| 재생 복원 | 마지막 곡 + 위치(`config.lastPosition`, 10초 간격 기록, 숨김·일시정지·종료 때 저장) → 시작 URL `&t=초` | 동일 |
+| 미디어 키/SMTC | `ISystemMediaTransportControlsInterop::GetForWindow` → 재생/일시정지/다음/이전 + 제목·아티스트·썸네일 | 실측: WebView2 158도 mediaSession으로 **자체 SMTC 세션**을 만든다 → 중복 방지로 `HardwareMediaKeyHandling` 끄고 우리 세션 1개만(`smtc-sessions.ps1`로 확인). 트레이 숨김 상태에서 미디어 키 재생/일시정지·재개·다음 곡 동작 확인 |
+| 재생 복원 | 마지막 곡 + 위치(`config.lastPosition`; 10초마다 보고, 숨김·일시정지·종료 때와 1분마다 저장) → 시작 URL `&t=초` | 일시정지(21초) → 강제 종료 → 재시작 시 `&t=21s`로 재생 확인 |
 | 싱글 인스턴스 | 이름 있는 뮤텍스, 두 번째 실행은 기존 창 표시 | |
-| WebView2 런타임 없음 안내 | 시작 때 `webview_version()` 실패 → 안내 창 + 설치 페이지 열기 | 런타임 없는 깨끗한 PC에서는 미시험 |
+| WebView2 런타임 없음 안내 | 시작 때 `webview_version()` 실패 → 안내 창 + 설치 페이지 열기 | `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER`를 없는 폴더로 줘서 흉내: WebView 프로세스 없이 안내 창만 뜸. 실제 런타임 없는 PC는 미시험 |
 
 ## 빠진 것 (우선순위는 `06-priorities.md`)
 
