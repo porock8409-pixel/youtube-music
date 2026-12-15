@@ -92,3 +92,4 @@
 - `MemoryUsageLevel::Low`는 숨길 때 그대로 둔다(그리기 유지 중에도). 그리기에 문제는 측정상 없었다.
 
 ## 6. 배포
+`OneDrive\Developed Apps\YouTubeMusicLite-시제품\YouTubeMusicLite-0.3.5-9ebd458-win-x64.zip` — 806,105 B, SHA-256 `ef49edfaf5e3a68f397f2f31b0f3251b61c562fbee0f5a59ae5b6597420dd5de`, exe 1,616,896 B(`--version` → 0.3.5). 0.1.0~0.3.4 파일, 'YouTube Music' 폴더, 배포 스크립트는 건드리지 않음.

@@ -33,6 +33,8 @@
 
 0.1.0 요약(미니 플레이어 없음): 숨기고 듣는 상태에서 CPU 0.90 → 0.22%(12코어 정규화), 메모리(Private WS) 505 → 126 MB. 창을 띄우고 재생할 때 CPU는 시제품이 더 높음(1.22 vs 0.90). exe 약 1 MB(기존 설치본 88.6 MB).
 
+시험용 배포 0.3.5(숨긴 채 그리기 유지, [14](14-hidden-render.md)): `OneDrive\Developed Apps\YouTubeMusicLite-시제품\YouTubeMusicLite-0.3.5-9ebd458-win-x64.zip` (806,105 B, SHA-256 ef49edfaf5e3a68f397f2f31b0f3251b61c562fbee0f5a59ae5b6597420dd5de, exe 1,616,896 B). 이전 파일은 그대로 둠.
+
 시험용 배포 0.3.4(광고 뒤 멈춤 복구·건너뛰기 버튼, [13](13-ad-stall.md)): `OneDrive\Developed Apps\YouTubeMusicLite-시제품\YouTubeMusicLite-0.3.4-713a01b-win-x64.zip` (803,337 B, SHA-256 6704302106e3ae920aa75a484046167d7701fd22e785164570dafcf5dd137a39, exe 1,611,264 B). 이전 파일은 그대로 둠.
 
 시험용 배포 0.3.3(작업 표시줄 막대 미니 플레이어, [12](12-mini-taskbar.md)): `OneDrive\Developed Apps\YouTubeMusicLite-시제품\YouTubeMusicLite-0.3.3-c3b2655-win-x64.zip` (796,918 B, SHA-256 dd87c72271d643c59d7946cbd5504bd467d6a3b992be334c62be997d52b650f9, exe 1,597,440 B). 이전 파일은 그대로 둠.
