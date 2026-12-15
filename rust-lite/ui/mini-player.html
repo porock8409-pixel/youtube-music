@@ -13,11 +13,10 @@
     }
 
     .widget {
-      width: 360px;
       background: rgba(18, 18, 18, 0.88);
       backdrop-filter: blur(28px);
       -webkit-backdrop-filter: blur(28px);
-      border-radius: 16px;
+      border-radius: 12px;
       border: 1px solid rgba(255,255,255,0.07);
       display: flex;
       flex-direction: column;
@@ -27,8 +26,10 @@
       overflow: hidden;
     }
 
-    .widget.compact { height: 72px; padding: 10px 14px 6px; }
-    .widget.expanded { height: 300px; padding: 0; }
+    /* 0.3.3: 컴팩트 = 작업 표시줄 위 한 줄 막대. 너비 340, 높이는 호스트가 작업 표시줄 두께로 정한다(보통 48) → 창 크기를 그대로 따른다.
+       확장 = 기존판 360×300 */
+    .widget.compact { width: 100vw; height: 100vh; padding: 0 6px 0 6px; border-radius: 8px; }
+    .widget.expanded { width: 360px; height: 300px; padding: 0; border-radius: 16px; }
 
     /* 배경 앨범아트 블러 */
     .widget-bg {
@@ -55,23 +56,30 @@
     /* ─── 컴팩트 모드 ─── */
     .compact-view {
       display: flex;
-      flex-direction: column;
-      padding: 0;
+      align-items: center;
+      gap: 8px;
+      height: 100vh;
     }
     .widget.expanded .compact-view { display: none; }
-
-    .widget-top {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 1;
-      min-height: 0;
+    .compact-view .widget-info { flex: 1; min-width: 0; }
+    .compact-view .widget-title { line-height: 16px; }
+    .compact-view .btn { width: 26px; height: 26px; }
+    .compact-view .btn.play { width: 30px; height: 30px; }
+    .compact-view .btn.small { width: 20px; height: 22px; border-radius: 6px; }
+    .compact-view .side { display: flex; align-items: center; gap: 0; }
+    /* 닫기는 마우스를 올렸을 때만 오른쪽 위 모서리에 */
+    .slim-close {
+      position: absolute; top: 1px; right: 1px; z-index: 5;
+      width: 14px !important; height: 14px !important;
+      opacity: 0; pointer-events: none;
+      background: rgba(0,0,0,0.55) !important;
     }
+    .widget.compact:hover .slim-close { opacity: 1; pointer-events: auto; }
 
     .widget-thumb {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
+      width: min(36px, calc(100vh - 12px));
+      height: min(36px, calc(100vh - 12px));
+      border-radius: 5px;
       background: rgba(255,255,255,0.06);
       overflow: hidden;
       flex-shrink: 0;
@@ -110,7 +118,7 @@
       line-height: 1.3;
     }
     .widget-title {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       color: #fff;
     }
@@ -172,6 +180,17 @@
       cursor: pointer;
     }
     .progress:hover { height: 6px; margin-top: 4px; }
+    /* 얇은 막대: 진행 막대는 아래 가장자리에 붙인다 */
+    .progress.slim-progress {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 2px;
+      margin: 0;
+      border-radius: 0;
+      z-index: 3;
+    }
+    .progress.slim-progress:hover { height: 4px; margin: 0; }
+    .widget.expanded .progress.slim-progress { display: none; }
     /* 0.5초마다 1px 남짓 움직이므로 전환 애니메이션 없이 바로 반영 —
        transition을 두면 갱신마다 0.4초씩 60fps로 창 전체를 다시 합성한다(실측: GPU 프로세스 CPU 대부분) */
     .progress-fill {
@@ -216,7 +235,7 @@
       opacity: 0;
       transition: opacity 0.15s;
       z-index: 20;
-      border-radius: 16px 16px 0 0;
+      border-radius: 12px 12px 0 0;
     }
     .title-tooltip.show { opacity: 1; }
 
@@ -239,6 +258,8 @@
       top: 6px;
       right: 8px;
       z-index: 2;
+      display: flex;
+      gap: 2px;
     }
     .ex-collapse .btn { width: 22px; height: 22px; color: rgba(255,255,255,0.3); }
     .ex-collapse .btn:hover { color: rgba(255,255,255,0.7); }
@@ -364,6 +385,29 @@
       text-align: center;
     }
 
+    /* ─── 0.3.3: 작업 표시줄에 겹친 막대 — 작업 표시줄이 비쳐 보이게 거의 투명, 시스템 테마(어두움/밝음)에 맞춘 글자색 ─── */
+    .widget.compact.on-taskbar {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 6px;
+    }
+    .widget.compact.on-taskbar:hover { background: rgba(255,255,255,0.09); }
+    .widget.compact.on-taskbar .widget-bg { display: none; }
+    .widget.compact.on-taskbar .progress.slim-progress { left: 6px; right: 6px; bottom: 1px; background: transparent; }
+    body.light .widget.compact.on-taskbar { background: rgba(0,0,0,0.035); border-color: rgba(0,0,0,0.07); }
+    body.light .widget.compact.on-taskbar:hover { background: rgba(0,0,0,0.07); }
+    body.light .widget.compact.on-taskbar .widget-title { color: #1b1b1b; }
+    body.light .widget.compact.on-taskbar .btn { color: rgba(0,0,0,0.62); }
+    body.light .widget.compact.on-taskbar .btn:hover { color: #000; background: rgba(0,0,0,0.07); }
+    body.light .widget.compact.on-taskbar .btn.play { color: #000; }
+    body.light .widget.compact.on-taskbar .btn.small { color: rgba(0,0,0,0.42); }
+    body.light .widget.compact.on-taskbar .btn.compact-fav.fav-active { color: #d9a400; }
+    body.light .widget.compact.on-taskbar .btn.popup-toggle.active { color: #e00; }
+    body.light .widget.compact.on-taskbar .slim-close { background: rgba(255,255,255,0.8) !important; }
+
     /* ─── 버튼 색상 ─── */
   </style>
 </head>
@@ -372,59 +416,50 @@
     <div class="title-tooltip" id="title-tooltip"></div>
     <div class="opacity-toast" id="opacity-toast"></div>
     <div class="widget-bg" id="bg"></div>
+    <div class="progress slim-progress" id="progress-bar-compact">
+      <div class="progress-fill" id="progress"></div>
+    </div>
     <div class="widget-content">
       <!-- 컴팩트 모드 -->
       <div class="compact-view">
-        <div class="widget-top">
-          <div class="widget-thumb">
-            <img id="thumb" src="" alt="">
-            <div class="compact-ad-overlay" id="compact-ad-overlay">AD</div>
-          </div>
-          <div class="widget-info">
-            <div class="widget-title" id="title">재생 중인 곡 없음</div>
-            <div class="widget-artist" id="artist"></div>
-          </div>
-          <div class="widget-controls">
-            <button class="btn" id="btn-prev" title="이전">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-                <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
-              </svg>
-            </button>
-            <button class="btn play" id="btn-play" title="재생/일시정지">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" id="play-icon">
-                <path d="M8 5v14l11-7z"/>
-              </svg>
-            </button>
-            <button class="btn" id="btn-next" title="다음">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-                <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
-              </svg>
-            </button>
-            <button class="btn mute-btn" id="btn-mute" title="무음 해제" style="display:none">
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" id="mute-icon">
-                <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
-              </svg>
-            </button>
-            <button class="btn popup-toggle" id="btn-popup" title="팝업">
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
-                <path d="M3 3h8v8H3V3zm0 10h8v8H3v-8zm10-10h8v8h-8V3zm0 10h8v8h-8v-8z"/>
-              </svg>
-            </button>
-            <button class="btn compact-fav" id="btn-compact-fav" title="즐겨찾기">
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
-                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
-              </svg>
-            </button>
-            <button class="btn expand-btn" id="btn-close-compact" title="닫기">
-              <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor">
-                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
-              </svg>
-            </button>
-          </div>
+        <div class="widget-thumb">
+          <img id="thumb" src="" alt="">
+          <div class="compact-ad-overlay" id="compact-ad-overlay">AD</div>
         </div>
-        <div class="progress" id="progress-bar-compact">
-          <div class="progress-fill" id="progress"></div>
+        <div class="widget-info">
+          <div class="widget-title" id="title">재생 중인 곡 없음</div>
+          <div class="widget-artist" id="artist" style="display:none"></div>
         </div>
+        <div class="widget-controls">
+          <button class="btn" id="btn-prev" title="이전">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+          <button class="btn play" id="btn-play" title="재생/일시정지">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" id="play-icon"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button class="btn" id="btn-next" title="다음">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+        </div>
+        <div class="side">
+          <button class="btn mute-btn small" id="btn-mute" title="무음 해제" style="display:none">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" id="mute-icon">
+              <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+            </svg>
+          </button>
+          <button class="btn compact-fav small" id="btn-compact-fav" title="즐겨찾기">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          </button>
+          <button class="btn popup-toggle small" id="btn-popup" title="가사 팝업">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M3 3h8v8H3V3zm0 10h8v8H3v-8zm10-10h8v8h-8V3zm0 10h8v8h-8v-8z"/></svg>
+          </button>
+          <button class="btn expand-btn small" id="btn-expand" title="확장 모드 (더블클릭)">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+          </button>
+        </div>
+        <button class="btn expand-btn slim-close" id="btn-close-compact" title="닫기">
+          <svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
       </div>
 
       <!-- 확장 모드 -->
@@ -437,6 +472,11 @@
           </button>
         </div>
         <div class="ex-collapse">
+          <button class="btn" id="btn-shrink" title="얇은 막대로 (더블클릭)">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
+              <path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/>
+            </svg>
+          </button>
           <button class="btn" id="btn-close-expanded" title="닫기">
             <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor">
               <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
@@ -636,6 +676,11 @@
     document.getElementById('btn-close-compact').addEventListener('click', () => window.electronAPI.closeMini())
     document.getElementById('btn-close-expanded').addEventListener('click', () => window.electronAPI.closeMini())
     exPopup.addEventListener('click', () => window.electronAPI.toggleMiniLyrics())
+    window.electronAPI.onTheme((t) => document.body.classList.toggle('light', t === 'light'))
+    window.electronAPI.onDock((d) => widget.classList.toggle('on-taskbar', d === 'taskbar'))
+    // 0.3.3: 얇은 막대 ↔ 확장 전환 버튼 (더블클릭·가운데 클릭·우클릭 메뉴·트레이 메뉴도 그대로)
+    document.getElementById('btn-expand').addEventListener('click', () => window.electronAPI.toggleExpanded())
+    document.getElementById('btn-shrink').addEventListener('click', () => window.electronAPI.toggleExpanded())
 
     // 즐겨찾기 (컴팩트 + 확장)
     const btnFav = document.getElementById('btn-fav')
@@ -789,7 +834,7 @@
       el.addEventListener('mouseenter', () => {
         if (!currentTitle) return
         tooltipTimer = setTimeout(() => {
-          titleTooltip.textContent = currentTitle
+          titleTooltip.textContent = currentArtist ? `${currentTitle} — ${currentArtist}` : currentTitle
           titleTooltip.classList.add('show')
         }, 400)
       })
@@ -806,6 +851,7 @@
     }
 
     widget.addEventListener('click', (e) => {
+      if (suppressClick) { suppressClick = false; return }
       if (isInteractiveTarget(e)) return
       if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; return }
       clickTimer = setTimeout(() => {
@@ -841,6 +887,7 @@
 
     widget.addEventListener('mousedown', (e) => {
       if (e.button !== 0) return
+      if (currentMode === 'compact') return  // 막대 모드는 아래 pointer 끌기가 맡는다
       if (e.target.closest('button')) return
       if (!hasDragModifier(e)) return
       dragging = true
@@ -863,6 +910,33 @@
         await window.electronAPI.snapCheck()
       }
     })
+
+    // 0.3.3: 막대 모드에서는 Alt 없이 그냥 끌어서 작업 표시줄을 따라 옆으로 옮긴다(호스트가 세로 이동은 막음).
+    // 4px 넘게 움직여야 끌기로 보고, 끈 뒤의 클릭(가사 팝업 열기)은 무시한다. 놓으면 호스트가 자리를 기억한다
+    let slimDrag = null
+    let suppressClick = false
+    widget.addEventListener('pointerdown', (e) => {
+      if (currentMode !== 'compact' || e.button !== 0) return
+      if (e.target.closest('button') || e.target.closest('.progress')) return
+      slimDrag = { x: e.screenX, moved: false }
+      widget.setPointerCapture(e.pointerId)
+    })
+    widget.addEventListener('pointermove', (e) => {
+      if (!slimDrag) return
+      const dx = e.screenX - slimDrag.x
+      if (!slimDrag.moved && Math.abs(dx) < 4) return
+      slimDrag.moved = true
+      slimDrag.x = e.screenX
+      window.electronAPI.moveWindow(dx, 0)
+    })
+    function endSlimDrag() {
+      if (!slimDrag) return
+      const moved = slimDrag.moved
+      slimDrag = null
+      if (moved) { suppressClick = true; setTimeout(() => { suppressClick = false }, 400); window.electronAPI.snapCheck() }
+    }
+    widget.addEventListener('pointerup', endSlimDrag)
+    widget.addEventListener('pointercancel', endSlimDrag)
 
     // Escape 키: 원래 설정 위치로 복귀
     window.addEventListener('keydown', (e) => {

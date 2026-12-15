@@ -78,6 +78,9 @@
     getLibrarySongs: (browseId) => invoke('library:get-songs', browseId),
     importLibraryPlaylist: (browseId, name) => invoke('library:import', { browseId, name }),
     onMaximized: on('window:maximized'),
+    // 0.3.3: 작업 표시줄 색(시스템 테마)·막대 자리(작업 표시줄에 겹침/바로 위)
+    onTheme: on('mini:theme'),
+    onDock: on('mini:dock'),
     onMediaUpdate: on('media:update'),
     onMediaProgress: on('media:progress'),
     onLyricsUpdate: on('lyrics:update'),

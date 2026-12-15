@@ -15,8 +15,9 @@ const MINI_HTML: &str = include_str!("../ui/mini-player.html");
 const POPUP_HTML: &str = include_str!("../ui/mini-lyrics-popup.html");
 const BRIDGE_JS: &str = include_str!("bridge.js");
 
-/// 기존판 MINI_SIZES, 가사 팝업 360×320 (DIP)
-pub const MINI_COMPACT: (f64, f64) = (360.0, 72.0);
+/// 미니 플레이어 크기 (DIP). 0.3.3: 기본은 작업 표시줄 위에 붙는 막대 — 너비 340, 높이는 실제 작업 표시줄 두께
+/// (보통 48, 못 읽으면 48). 확장은 기존판 그대로 360×300. 가사 팝업 360×320
+pub const MINI_COMPACT: (f64, f64) = (340.0, 48.0);
 pub const MINI_EXPANDED: (f64, f64) = (360.0, 300.0);
 pub const POPUP: (f64, f64) = (360.0, 320.0);
 pub const MARGIN: f64 = 12.0;
@@ -56,6 +57,28 @@ impl UiWin {
     pub fn set_pos(&self, x: i32, y: i32) {
         self.window.set_outer_position(PhysicalPosition::new(x, y));
     }
+    /// 위치·크기(물리 픽셀). 다른 배율 모니터로 옮기면 tao가 크기를 바꾸므로 옮긴 뒤 크기를 다시 맞춘다
+    /// (tao의 set_inner_size는 확장→막대 전환 때 크기가 어긋나는 일이 있어(0.3.3 시험: 425×50 대신 354×42) SetWindowPos로 직접 한다.
+    /// 테두리 없는 창이라 바깥 크기 = 안쪽 크기. WebView는 WM_SIZE를 받아 따라온다)
+    pub fn set_rect(&self, r: (i32, i32, i32, i32)) {
+        use windows::Win32::Foundation::HWND;
+        use windows::Win32::UI::WindowsAndMessaging::{SWP_NOACTIVATE, SWP_NOOWNERZORDER, SWP_NOZORDER, SetWindowPos};
+        let h = HWND(self.hwnd() as _);
+        unsafe {
+            // 다른 배율 모니터로 옮기면 WM_DPICHANGED로 크기가 바뀌므로 한 번 더 맞춘다
+            for _ in 0..2 {
+                let _ = SetWindowPos(h, None, r.0, r.1, r.2, r.3, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+            }
+        }
+    }
+    /// 포커스를 뺏지 않고 보인다 (미니 플레이어: 다른 앱에서 타자 치던 중에 떠도 입력이 끊기지 않게)
+    pub fn show_no_activate(&self) {
+        use windows::Win32::Foundation::HWND;
+        use windows::Win32::UI::WindowsAndMessaging::{SW_SHOWNOACTIVATE, ShowWindow};
+        unsafe {
+            let _ = ShowWindow(HWND(self.hwnd() as _), SW_SHOWNOACTIVATE);
+        }
+    }
 }
 
 /// 모니터 작업 영역(작업 표시줄 제외, 물리 픽셀). hwnd가 있으면 그 창의 모니터, 없으면 마우스가 있는 모니터
@@ -79,6 +102,200 @@ pub fn work_area(hwnd: Option<isize>) -> (i32, i32, i32, i32) {
         }
     }
     (0, 0, 1920, 1040)
+}
+
+/// 작업 표시줄 위치 — SHAppBarMessage(ABM_GETTASKBARPOS). edge: 0=왼쪽 1=위 2=오른쪽 3=아래 (ABE_*)
+#[derive(Clone, Copy, Debug)]
+pub struct Taskbar {
+    pub edge: u32,
+    /// 작업 표시줄 사각형(물리 픽셀 l, t, r, b)
+    pub rect: (i32, i32, i32, i32),
+    /// 작업 표시줄 두께(물리 픽셀). 위·아래면 높이, 왼쪽·오른쪽이면 너비
+    pub thickness: i32,
+    pub auto_hide: bool,
+    /// 작업 표시줄이 있는 모니터의 작업 영역(물리 픽셀 x, y, w, h)과 배율
+    pub work: (i32, i32, i32, i32),
+    pub scale: f64,
+    /// 알림 영역(TrayNotifyWnd)의 왼쪽 x, 시작 단추(Start)의 왼쪽 x, 앱 아이콘 무리의 오른쪽 x (찾은 것만)
+    pub tray_left: Option<i32>,
+    pub start_left: Option<i32>,
+    pub icons_right: Option<i32>,
+}
+
+impl Taskbar {
+    pub fn horizontal(&self) -> bool {
+        self.edge == 1 || self.edge == 3
+    }
+    fn dip(&self, v: f64) -> i32 {
+        (v * self.scale).round() as i32
+    }
+}
+
+fn child_rect(parent: windows::Win32::Foundation::HWND, class: windows::core::PCWSTR) -> Option<(windows::Win32::Foundation::RECT, bool)> {
+    use windows::Win32::Foundation::RECT;
+    use windows::Win32::UI::WindowsAndMessaging::{FindWindowExW, GetWindowRect, IsWindowVisible};
+    unsafe {
+        let h = FindWindowExW(Some(parent), None, class, None).ok()?;
+        let mut r = RECT::default();
+        GetWindowRect(h, &mut r).ok()?;
+        (r.right > r.left).then_some((r, IsWindowVisible(h).as_bool()))
+    }
+}
+
+pub fn taskbar() -> Option<Taskbar> {
+    use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTOPRIMARY, MONITORINFO, MonitorFromRect};
+    use windows::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
+    use windows::Win32::UI::Shell::{ABM_GETSTATE, ABM_GETTASKBARPOS, ABS_AUTOHIDE, APPBARDATA, SHAppBarMessage};
+    use windows::Win32::UI::WindowsAndMessaging::{FindWindowExW, FindWindowW};
+    use windows::core::w;
+    unsafe {
+        let mut abd = APPBARDATA { cbSize: std::mem::size_of::<APPBARDATA>() as u32, ..Default::default() };
+        if SHAppBarMessage(ABM_GETTASKBARPOS, &mut abd) == 0 {
+            return None;
+        }
+        let rc = abd.rc;
+        let mut st = APPBARDATA { cbSize: std::mem::size_of::<APPBARDATA>() as u32, ..Default::default() };
+        let auto_hide = (SHAppBarMessage(ABM_GETSTATE, &mut st) as u32 & ABS_AUTOHIDE) != 0;
+        let mon = MonitorFromRect(&rc, MONITOR_DEFAULTTOPRIMARY);
+        let mut mi = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
+        if !GetMonitorInfoW(mon, &mut mi).as_bool() {
+            return None;
+        }
+        let (mut dx, mut dy) = (96u32, 96u32);
+        let scale = if GetDpiForMonitor(mon, MDT_EFFECTIVE_DPI, &mut dx, &mut dy).is_ok() { dx as f64 / 96.0 } else { 1.0 };
+        let w = mi.rcWork;
+        let edge = abd.uEdge;
+        let thickness = if edge == 1 || edge == 3 { rc.bottom - rc.top } else { rc.right - rc.left };
+        // 작업 표시줄 안의 자리: 알림 영역(Windows 10·11 모두 TrayNotifyWnd), 시작 단추(Windows 11은 숨긴 창이지만 자리는 맞다),
+        // 앱 아이콘 — Windows 10은 MSTaskListWClass가 보이고 자리가 맞다. Windows 11(가운데 정렬)은 이 창이 숨겨져 있고 자리도
+        // 안 맞으므로, 아이콘 무리가 가운데 대칭이라는 점으로 오른쪽 끝 = 왼쪽 + 오른쪽 - 시작 단추 왼쪽.
+        let (mut tray_left, mut start_left, mut icons_right) = (None, None, None);
+        if let Ok(tray) = FindWindowW(w!("Shell_TrayWnd"), None) {
+            tray_left = child_rect(tray, w!("TrayNotifyWnd")).map(|(r, _)| r.left);
+            start_left = child_rect(tray, w!("Start")).map(|(r, _)| r.left);
+            let list = FindWindowExW(Some(tray), None, w!("ReBarWindow32"), None)
+                .and_then(|rebar| FindWindowExW(Some(rebar), None, w!("MSTaskSwWClass"), None))
+                .ok()
+                .and_then(|sw| child_rect(sw, w!("MSTaskListWClass")));
+            icons_right = match (list, start_left) {
+                (Some((r, true)), _) => Some(r.right),
+                (_, Some(sl)) if sl > rc.left + (rc.right - rc.left) / 8 => Some(rc.left + rc.right - sl),
+                _ => None,
+            };
+        }
+        Some(Taskbar {
+            edge,
+            rect: (rc.left, rc.top, rc.right, rc.bottom),
+            thickness,
+            auto_hide,
+            work: (w.left, w.top, w.right - w.left, w.bottom - w.top),
+            scale,
+            tray_left,
+            start_left,
+            icons_right,
+        })
+    }
+}
+
+/// 작업 표시줄에 겹친 막대가 움직일 수 있는 x 범위(물리, [왼쪽, 오른쪽 끝]) — 알림 영역은 덮지 않는다
+pub fn overlay_track(tb: &Taskbar) -> (i32, i32) {
+    let (l, _, r, _) = tb.rect;
+    let right = tb.tray_left.filter(|&t| t > l && t <= r).map(|t| t - tb.dip(4.0)).unwrap_or(r);
+    (l, right)
+}
+
+/// 작업 표시줄 위에 겹쳐 놓을 막대 자리(물리 x, y, w, h). 가로 작업 표시줄에서만. 자리가 없으면 None(→ 바로 위에 띄움).
+/// - 높이: 작업 표시줄 두께 - 위아래 4 DIP씩, 세로 가운데.
+/// - left_dip: 사용자가 끌어 놓은 자리(작업 표시줄 왼쪽 끝에서 DIP). 없으면 기본 자리:
+///   ① 앱 아이콘 오른쪽 ~ 알림 영역 왼쪽 빈 곳(알림 영역 바로 왼쪽에 붙임), ② 모자라면 왼쪽 끝 ~ 시작 단추 사이 빈 곳(시작 단추 바로 왼쪽),
+///   ③ 둘 다 최소 너비(MIN_OVERLAY_W)보다 좁으면 None. 아이콘 자리를 모르면 ①을 알림 영역 왼쪽까지 전부로 본다.
+pub const MIN_OVERLAY_W: f64 = 240.0;
+pub fn overlay_rect(tb: &Taskbar, width_dip: f64, left_dip: Option<f64>) -> Option<(i32, i32, i32, i32)> {
+    if !tb.horizontal() {
+        return None;
+    }
+    let (l, t, _, b) = tb.rect;
+    let inset = tb.dip(4.0);
+    let h = (b - t - 2 * inset).max(tb.dip(24.0));
+    let y = t + (b - t - h) / 2;
+    let full = tb.dip(width_dip);
+    let (lo, hi) = overlay_track(tb);
+    if let Some(ld) = left_dip {
+        let w = full.min(hi - lo);
+        let x = (l + tb.dip(ld)).clamp(lo, hi - w);
+        return Some((x, y, w, h));
+    }
+    let pad = tb.dip(8.0);
+    let min = tb.dip(MIN_OVERLAY_W);
+    let right_gap = (tb.icons_right.map(|r| r + pad).unwrap_or(lo).max(lo), hi);
+    if right_gap.1 - right_gap.0 >= min {
+        let w = full.min(right_gap.1 - right_gap.0);
+        return Some((right_gap.1 - w, y, w, h));
+    }
+    if let Some(sl) = tb.start_left {
+        let left_gap = (lo, sl - pad);
+        if left_gap.1 - left_gap.0 >= min {
+            let w = full.min(left_gap.1 - left_gap.0);
+            return Some((left_gap.1 - w, y, w, h));
+        }
+    }
+    None
+}
+
+/// 막대 미니 플레이어를 작업 표시줄 **바로 위**에 띄울 때의 자리(물리 픽셀 x, y, w, h) — 겹칠 자리가 없거나 '띄우기'를 고른 때, 확장 모드.
+/// - 작업 표시줄이 아래(기본): 막대 아래 변이 작업 표시줄 위 변에 닿는다(작업 영역 아래 끝). 위: 작업 표시줄 바로 아래.
+///   왼쪽·오른쪽(세로 작업 표시줄): 작업 영역 아래 끝, 작업 표시줄 쪽 가장자리에 붙인다.
+/// - 높이 = 작업 표시줄 두께(위·아래일 때, 32~80 DIP로 제한), 세로 작업 표시줄이면 48 DIP.
+/// - anchor_left: 왼쪽 끝 기준(아니면 오른쪽 끝 = 알림 영역 위). offset_dip: 기준 끝에서 떨어진 거리(끌어서 정함).
+/// - 작업 영역 밖으로 나가지 않게 자른다 → 작업 표시줄을 덮지 않는다.
+pub fn dock_rect(tb: &Taskbar, size_dip: (f64, f64), compact: bool, anchor_left: bool, offset_dip: f64) -> (i32, i32, i32, i32) {
+    let s = tb.scale;
+    let (ax, ay, aw, ah) = tb.work;
+    let w = ((size_dip.0 * s).round() as i32).min(aw);
+    let h = if compact {
+        let def = (size_dip.1 * s).round() as i32;
+        let t = if tb.horizontal() { tb.thickness } else { def };
+        // 자동 숨김이면 보이는 두께가 몇 픽셀뿐이라 기본값을 쓴다
+        let t = if tb.auto_hide || t < (24.0 * s) as i32 { def } else { t };
+        t.clamp((32.0 * s) as i32, (80.0 * s) as i32)
+    } else {
+        (size_dip.1 * s).round() as i32
+    }
+    .min(ah);
+    let off = (offset_dip.max(0.0) * s).round() as i32;
+    let x = if anchor_left { ax + off } else { ax + aw - w - off };
+    let x = x.clamp(ax, ax + aw - w);
+    let y = if tb.edge == 1 { ay } else { ay + ah - h };
+    (x, y, w, h)
+}
+
+/// 끌어 놓은 막대의 x(물리)에서 기준 끝과 거리(DIP)를 구한다 — 가까운 쪽 끝을 기준으로
+pub fn dock_offset(tb: &Taskbar, x: i32, w: i32) -> (bool, f64) {
+    let (ax, _, aw, _) = tb.work;
+    let left = (x - ax).max(0);
+    let right = (ax + aw - (x + w)).max(0);
+    if left < right { (true, left as f64 / tb.scale) } else { (false, right as f64 / tb.scale) }
+}
+
+/// 작업 표시줄 색 — 시스템 테마(HKCU\...\Themes\Personalize\SystemUsesLightTheme, 없으면 어두움)
+pub fn system_light_theme() -> bool {
+    use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
+    use windows::core::w;
+    let mut v: u32 = 0;
+    let mut n = 4u32;
+    unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            w!("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"),
+            w!("SystemUsesLightTheme"),
+            RRF_RT_REG_DWORD,
+            None,
+            Some(&mut v as *mut u32 as _),
+            Some(&mut n),
+        )
+        .is_ok()
+            && v == 1
+    }
 }
 
 /// 기존판 getWidgetPosition: 설정한 모서리 + 여백 12
@@ -112,6 +329,9 @@ pub fn build<T: 'static>(
         .with_visible(false)
         .with_skip_taskbar(true)
         .with_undecorated_shadow(false)
+        // 미니 플레이어는 눌러도 활성 창이 되지 않는다(WS_EX_NOACTIVATE) — 포커스를 뺏지 않음. 팝업은 검색 입력이 있어 그대로
+        .with_focusable(kind != Kind::Mini)
+        .with_focused(false)
         .with_window_icon(tao::window::Icon::from_rgba(rgba, w, h).ok())
         .build(target)
         .ok()?;
@@ -167,5 +387,63 @@ pub fn set_clipboard(text: &str) {
             }
         }
         let _ = CloseClipboard();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 이 PC와 같은 1920×1080, 125%, 아래 작업 표시줄 60px(48 DIP)
+    fn tb(icons_right: Option<i32>, start_left: Option<i32>) -> Taskbar {
+        Taskbar {
+            edge: 3,
+            rect: (0, 1020, 1920, 1080),
+            thickness: 60,
+            auto_hide: false,
+            work: (0, 0, 1920, 1020),
+            scale: 1.25,
+            tray_left: Some(1585),
+            start_left,
+            icons_right,
+        }
+    }
+
+    #[test]
+    fn overlay_goes_left_of_tray_when_room() {
+        // 아이콘이 1000에서 끝나면 오른쪽 빈 곳(1010~1580)에 340 DIP = 425px, 알림 영역 왼쪽 4 DIP(5px) 앞에 붙임
+        let r = overlay_rect(&tb(Some(1000), Some(700)), 340.0, None).unwrap();
+        assert_eq!(r, (1580 - 425, 1025, 425, 50));
+    }
+
+    #[test]
+    fn overlay_uses_left_gap_when_right_gap_small() {
+        // 아이콘 1429까지(빈 곳 150px) → 시작 단추(491) 왼쪽 빈 곳, 시작 단추 앞 8 DIP(10px)
+        let r = overlay_rect(&tb(Some(1429), Some(491)), 340.0, None).unwrap();
+        assert_eq!(r, (481 - 425, 1025, 425, 50));
+    }
+
+    #[test]
+    fn overlay_none_when_no_room_or_vertical() {
+        assert!(overlay_rect(&tb(Some(1429), Some(200)), 340.0, None).is_none());
+        let mut v = tb(None, None);
+        v.edge = 0;
+        assert!(overlay_rect(&v, 340.0, None).is_none());
+    }
+
+    #[test]
+    fn overlay_dragged_position_is_clamped_before_tray() {
+        let t = tb(Some(1429), Some(491));
+        assert_eq!(overlay_rect(&t, 340.0, Some(100.0)).unwrap().0, 125);
+        // 알림 영역(1585 - 5)을 넘지 않음
+        assert_eq!(overlay_rect(&t, 340.0, Some(5000.0)).unwrap().0, 1580 - 425);
+    }
+
+    #[test]
+    fn float_bar_sits_on_taskbar_top_edge() {
+        let r = dock_rect(&tb(None, None), (340.0, 48.0), true, false, 0.0);
+        assert_eq!(r, (1920 - 425, 960, 425, 60));
+        let (left, off) = dock_offset(&tb(None, None), 100, 425);
+        assert!(left && (off - 80.0).abs() < 1e-9);
     }
 }

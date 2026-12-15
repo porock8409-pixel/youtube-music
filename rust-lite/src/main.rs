@@ -8,7 +8,9 @@
 
 mod data;
 mod lyrics;
+mod overlay;
 mod smtc;
+mod thumbbar;
 mod ui;
 
 use data::{Song, Store};
@@ -38,6 +40,8 @@ enum UserEvent {
     PageLoaded,
     Later(Later),
     Media(smtc::MediaButton),
+    /// 작업 표시줄 미리보기 버튼 (thumbbar::PREV|PLAY|NEXT)
+    Thumb(u32),
     Lyrics(String, Option<Value>),
 }
 
@@ -66,6 +70,7 @@ enum Action {
     AutoShowMini,
     MiniExpanded,
     MiniCorner(&'static str),
+    MiniDock,
     MiniOpacity(f64),
     Marquee,
     OpenPopup,
@@ -108,6 +113,8 @@ struct App {
     last_pos_saved: std::time::Instant,
     // 미니 플레이어·가사 팝업
     mini: Option<UiWin>,
+    /// 미니 플레이어 막대가 지금 작업 표시줄에 겹쳐 있는가
+    mini_overlay: bool,
     popup: Option<UiWin>,
     popup_tab: String,
     lyrics: Option<Value>,
@@ -166,8 +173,10 @@ impl App {
     fn auto_show_mini(&self) -> bool {
         self.mini_cfg("autoShow").as_bool() != Some(false)
     }
+    /// 0.3.3: 기본은 얇은 막대(slim). 기존판 `mode` 키(기존판에서 복사돼 와 대개 "expanded")는 보지 않고
+    /// 새 키 `liteMode`("slim" | "expanded")에 마지막 선택을 기억한다
     fn mini_expanded(&self) -> bool {
-        self.mini_cfg("mode").as_str() != Some("compact")
+        self.mini_cfg("liteMode").as_str() == Some("expanded")
     }
     fn mini_opacity(&self) -> f64 {
         self.mini_cfg("opacity").as_f64().unwrap_or(1.0)
@@ -355,25 +364,77 @@ impl App {
         if self.mini_expanded() { ui::MINI_EXPANDED } else { ui::MINI_COMPACT }
     }
 
+    /// 0.3.3: 미니 플레이어는 작업 표시줄 위에 붙는다. 기준 끝(`dockAnchor` "right"|"left", 기본 오른쪽 —
+    /// 왼쪽 세로 작업 표시줄이면 왼쪽)과 거리(`dockOffset`, DIP)를 기억한다. 확장 모드도 같은 자리에서 위로 커진다
+    fn dock_anchor_left(&self, tb: &ui::Taskbar) -> bool {
+        match self.mini_cfg("dockAnchor").as_str() {
+            Some("left") => true,
+            Some("right") => false,
+            _ => tb.edge == 0,
+        }
+    }
+    /// 막대를 작업 표시줄에 겹친다(`dock` "taskbar", 기본) / 바로 위에 띄운다("float")
+    fn dock_on_taskbar(&self) -> bool {
+        self.mini_cfg("dock").as_str() != Some("float")
+    }
+    /// 미니 플레이어 자리(물리 x, y, w, h)와 작업 표시줄에 겹쳤는지.
+    /// 막대: 작업 표시줄 안(빈 곳이 있으면) → 아니면 바로 위. 확장: 늘 작업 영역 안, 막대 자리에서 위로(오른쪽 변을 맞춤)
+    fn mini_rect(&self, fallback_scale: f64) -> ((i32, i32, i32, i32), bool) {
+        let size = self.mini_size();
+        let Some(tb) = ui::taskbar() else {
+            let sz = ((size.0 * fallback_scale).round() as i32, (size.1 * fallback_scale).round() as i32);
+            let (x, y) = ui::corner_pos(ui::work_area(None), sz, "bottom-right", fallback_scale);
+            return ((x, y, sz.0, sz.1), false);
+        };
+        let bar = if self.dock_on_taskbar() { ui::overlay_rect(&tb, ui::MINI_COMPACT.0, self.mini_cfg("overlayLeft").as_f64()) } else { None };
+        if let Some(b) = bar {
+            if !self.mini_expanded() {
+                return (b, true);
+            }
+            let (ax, ay, aw, ah) = tb.work;
+            let w = ((size.0 * tb.scale).round() as i32).min(aw);
+            let h = ((size.1 * tb.scale).round() as i32).min(ah);
+            let x = (b.0 + b.2 - w).clamp(ax, ax + aw - w);
+            let y = if tb.edge == 1 { ay } else { ay + ah - h };
+            return ((x, y, w, h), false);
+        }
+        let off = self.mini_cfg("dockOffset").as_f64().unwrap_or(0.0);
+        (ui::dock_rect(&tb, size, !self.mini_expanded(), self.dock_anchor_left(&tb), off), false)
+    }
+
+    /// 자리 계산 → 창 옮기기 → 작업 표시줄 감시(전경 창 바뀜·자동 숨김) 다시 걸기
+    fn place_mini(&mut self) {
+        let Some(m) = &self.mini else { return };
+        let (r, overlay) = self.mini_rect(m.scale());
+        m.set_rect(r);
+        self.mini_overlay = overlay;
+        let auto_hide = ui::taskbar().is_some_and(|t| t.auto_hide);
+        overlay::watch(m.hwnd(), overlay, auto_hide);
+        m.emit("mini:dock", &json!(if overlay { "taskbar" } else { "float" }));
+        self.reposition_popup();
+    }
+
     fn show_mini(&mut self, target: &EventLoopWindowTarget<UserEvent>) {
         if let Some(m) = &self.mini {
-            m.window.set_visible(true);
+            m.show_no_activate();
             m.emit("mini:fadein", &Value::Null);
             return;
         }
         let size = self.mini_size();
         let Some(m) = ui::build(target, &mut self.ctx, Kind::Mini, size, &self.browser_args, self.proxy.clone(), UserEvent::UiIpc) else { return };
-        let area = ui::work_area(None);
-        let (x, y) = ui::corner_pos(area, m.size_px(), &self.mini_corner(), m.scale());
-        m.set_pos(x, y);
-        m.window.set_visible(true);
+        overlay::set_tool_style(m.hwnd());
         self.mini = Some(m);
+        self.place_mini();
+        if let Some(m) = &self.mini {
+            m.show_no_activate();
+        }
         self.set_mini_cfg("visible", json!(true));
         self.update_progress_flag();
     }
 
     /// 미니 플레이어를 없앤다 (가사 팝업도 함께 — 기존판 mini:close와 같음)
     fn close_mini(&mut self, remember: bool) {
+        overlay::stop();
         self.mini = None;
         self.popup = None;
         if remember {
@@ -384,18 +445,12 @@ impl App {
 
     fn toggle_mini_mode(&mut self) {
         let mode = if self.mini_expanded() { "compact" } else { "expanded" };
-        self.set_mini_cfg("mode", json!(mode));
-        let size = self.mini_size();
+        self.set_mini_cfg("liteMode", json!(if mode == "compact" { "slim" } else { "expanded" }));
         if let Some(m) = &self.mini {
-            // 아래쪽 고정으로 커지고 줄어든다 (기존판)
-            let (x, y) = m.pos();
-            let (_, h0) = m.size_px();
-            m.window.set_inner_size(LogicalSize::new(size.0, size.1));
-            let h1 = (size.1 * m.scale()).round() as i32;
-            m.set_pos(x, y + h0 - h1);
             m.emit("mini:mode", &json!(mode));
         }
-        self.reposition_popup();
+        // 작업 표시줄 쪽 변을 고정한 채 커지고 줄어든다
+        self.place_mini();
         self.rebuild_menu();
     }
 
@@ -412,10 +467,13 @@ impl App {
         };
         let (mx, my) = m.pos();
         let (_, mh) = m.size_px();
-        let (_, ay, _, _) = ui::work_area(Some(m.hwnd()));
+        let (ax, ay, aw, _) = ui::work_area(Some(m.hwnd()));
         let gap = (4.0 * scale).round() as i32;
+        // 미니(막대)와 오른쪽 변을 맞추고 화면 안으로 자른다 (0.3.3: 막대가 팝업보다 좁고 오른쪽 끝에 붙어 있어서)
+        let (mw, _) = m.size_px();
+        let x = (mx + mw - size_px.0).clamp(ax, (ax + aw - size_px.0).max(ax));
         // 위에 공간이 없으면 아래로 (기존판 getLyricsPopupPosition)
-        if my - ay < size_px.1 + gap { (mx, my + mh + gap) } else { (mx, my - size_px.1 - gap) }
+        if my - ay < size_px.1 + gap { (x, my + mh + gap) } else { (x, my - size_px.1 - gap) }
     }
 
     fn reposition_popup(&self) {
@@ -484,6 +542,8 @@ impl App {
                 }
                 w.emit("favorite:state", &json!(self.store.is_favorite(&self.current.video_id)));
                 w.emit("mini:mode", &json!(if self.mini_expanded() { "expanded" } else { "compact" }));
+                w.emit("mini:theme", &json!(if ui::system_light_theme() { "light" } else { "dark" }));
+                w.emit("mini:dock", &json!(if self.mini_overlay { "taskbar" } else { "float" }));
                 w.emit("media:volume-changed", &json!(self.volume));
                 w.emit("media:mute-changed", &json!(self.muted));
                 w.emit("lyrics:mini-visibility", &json!(self.popup.is_some()));
@@ -520,11 +580,18 @@ impl App {
         acts.push((a.id().clone(), Action::CopyTitle));
         let _ = menu.append(&a);
         let _ = menu.append(&PredefinedMenuItem::separator());
+        let is_fav = has && self.store.is_favorite(&self.current.video_id);
+        let a = CheckMenuItem::new("즐겨찾기", has, is_fav, None);
+        acts.push((a.id().clone(), Action::ToggleFavorite));
+        let _ = menu.append(&a);
         let a = CheckMenuItem::new("가사 팝업", true, self.popup.is_some(), None);
         acts.push((a.id().clone(), Action::OpenPopup));
         let _ = menu.append(&a);
         let a = CheckMenuItem::new("확장 모드", true, self.mini_expanded(), None);
         acts.push((a.id().clone(), Action::MiniExpanded));
+        let _ = menu.append(&a);
+        let a = MenuItem::new("위치 처음으로", true, None);
+        acts.push((a.id().clone(), Action::MiniCorner("right")));
         let _ = menu.append(&a);
         let _ = menu.append(&PredefinedMenuItem::separator());
         let a = MenuItem::new("미니플레이어 닫기", true, None);
@@ -538,6 +605,22 @@ impl App {
     }
 
     fn snap_check(&mut self, kind: Kind) {
+        if kind == Kind::Mini {
+            // 막대를 작업 표시줄을 따라 옆으로 끌어 놓은 자리를 기억한다 (가까운 쪽 끝 기준 거리)
+            let (Some(m), Some(tb)) = (&self.mini, ui::taskbar()) else { return };
+            if self.mini_overlay {
+                // 작업 표시줄 왼쪽 끝에서 떨어진 거리(DIP)
+                let left = (m.pos().0 - tb.rect.0) as f64 / tb.scale;
+                self.set_mini_cfg("overlayLeft", json!((left * 10.0).round() / 10.0));
+            } else if !self.mini_expanded() {
+                let (left, off) = ui::dock_offset(&tb, m.pos().0, m.size_px().0);
+                self.set_mini_cfg("dockAnchor", json!(if left { "left" } else { "right" }));
+                self.set_mini_cfg("dockOffset", json!((off * 10.0).round() / 10.0));
+            }
+            self.reset_mini_position();
+            self.rebuild_menu();
+            return;
+        }
         let Some(w) = (if kind == Kind::Mini { &self.mini } else { &self.popup }) else { return };
         let (x, y) = w.pos();
         let size = w.size_px();
@@ -564,12 +647,8 @@ impl App {
         }
     }
 
-    fn reset_mini_position(&self) {
-        if let Some(m) = &self.mini {
-            let (x, y) = ui::corner_pos(ui::work_area(Some(m.hwnd())), m.size_px(), &self.mini_corner(), m.scale());
-            m.set_pos(x, y);
-            self.reposition_popup();
-        }
+    fn reset_mini_position(&mut self) {
+        self.place_mini();
     }
 
     fn svc(&mut self, kind: &str, args: Value, pending: Pending) {
@@ -653,8 +732,16 @@ impl App {
                 let w = if kind == Kind::Mini { &self.mini } else { &self.popup };
                 if let Some(w) = w {
                     let sc = w.scale();
-                    let (ddx, ddy) = ((dx * sc).round() as i32, (dy * sc).round() as i32);
+                    let (mut ddx, mut ddy) = ((dx * sc).round() as i32, (dy * sc).round() as i32);
                     let (x, y) = w.pos();
+                    if kind == Kind::Mini {
+                        // 0.3.3: 미니 플레이어는 작업 표시줄을 따라 옆으로만 움직인다 (작업 영역 안)
+                        ddy = 0;
+                        if let Some(tb) = ui::taskbar() {
+                            let (lo, hi) = if self.mini_overlay { ui::overlay_track(&tb) } else { (tb.work.0, tb.work.0 + tb.work.2) };
+                            ddx = (x + ddx).clamp(lo, (hi - w.size_px().0).max(lo)) - x;
+                        }
+                    }
                     w.set_pos(x + ddx, y + ddy);
                     // 미니 플레이어를 끌면 가사 팝업도 함께
                     if kind == Kind::Mini {
@@ -910,6 +997,7 @@ impl App {
             }
             Some("state") => {
                 self.playing = msg.get("playing").and_then(|v| v.as_bool()).unwrap_or(false);
+                thumbbar::set_playing(self.playing);
                 if let Some(m) = &self.smtc {
                     let _ = m.set_playing(self.playing);
                 }
@@ -1042,8 +1130,18 @@ impl App {
                 self.rebuild_menu();
             }
             Action::MiniExpanded => self.toggle_mini_mode(),
+            Action::MiniDock => {
+                let on = !self.dock_on_taskbar();
+                self.set_mini_cfg("dock", json!(if on { "taskbar" } else { "float" }));
+                self.reset_mini_position();
+                self.rebuild_menu();
+            }
             Action::MiniCorner(c) => {
-                self.set_mini_cfg("position", json!(c));
+                // 0.3.3: "left" | "right" — 작업 표시줄 왼쪽·오른쪽 끝으로
+                self.set_mini_cfg("dockAnchor", json!(c));
+                self.set_mini_cfg("dockOffset", json!(0.0));
+                // 겹치기: "right" = 기본 자리(알림 영역 왼쪽 빈 곳), "left" = 작업 표시줄 왼쪽 끝
+                self.set_mini_cfg("overlayLeft", if c == "left" { json!(0.0) } else { Value::Null });
                 self.reset_mini_position();
                 self.rebuild_menu();
             }
@@ -1153,10 +1251,20 @@ impl App {
         let c = CheckMenuItem::new("제목 흐르기", true, self.mini_cfg("marquee").as_bool() != Some(false), None);
         let _ = mini.append(&c);
         checks.push((c, Action::Marquee));
+        let c = CheckMenuItem::new("작업 표시줄에 겹치기 (끄면 바로 위에 띄움)", true, self.dock_on_taskbar(), None);
+        let _ = mini.append(&c);
+        checks.push((c, Action::MiniDock));
         let pos = Submenu::new("위치", true);
-        let cur = self.mini_corner();
-        for (label, c) in [("좌측 상단", "top-left"), ("우측 상단", "top-right"), ("좌측 하단", "bottom-left"), ("우측 하단", "bottom-right")] {
-            let item = CheckMenuItem::new(label, true, cur == c, None);
+        let (cur_default, cur_left) = if self.mini_overlay {
+            let l = self.mini_cfg("overlayLeft").as_f64();
+            (l.is_none(), l == Some(0.0))
+        } else {
+            let at_end = self.mini_cfg("dockOffset").as_f64().unwrap_or(0.0) == 0.0;
+            let left = ui::taskbar().map(|tb| self.dock_anchor_left(&tb)).unwrap_or(false);
+            (at_end && !left, at_end && left)
+        };
+        for (label, c) in [("기본 자리 (알림 영역 왼쪽)", "right"), ("왼쪽 끝", "left")] {
+            let item = CheckMenuItem::new(label, true, if c == "left" { cur_left } else { cur_default }, None);
             let _ = pos.append(&item);
             checks.push((item, Action::MiniCorner(c)));
         }
@@ -1384,6 +1492,7 @@ fn main() {
         last_pos: (String::new(), 0.0),
         last_pos_saved: std::time::Instant::now(),
         mini: None,
+        mini_overlay: false,
         popup: None,
         popup_tab: "lyrics".into(),
         lyrics: None,
@@ -1401,6 +1510,15 @@ fn main() {
             Ok(m) => app.smtc = Some(m),
             Err(e) => eprintln!("[ytlite] SMTC 연결 실패: {e}"),
         }
+    }
+    {
+        use tao::platform::windows::WindowExtWindows;
+        let p = std::sync::Mutex::new(app.proxy.clone());
+        thumbbar::install(app.window.hwnd(), move |id| {
+            if let Ok(p) = p.lock() {
+                let _ = p.send_event(UserEvent::Thumb(id));
+            }
+        });
     }
     app.rebuild_menu();
     let main_id = app.window.id();
@@ -1448,6 +1566,14 @@ fn main() {
                     app.lyrics_vid = vid;
                     app.send_lyrics();
                 }
+            }
+            Event::UserEvent(UserEvent::Thumb(id)) => {
+                let a = match id {
+                    thumbbar::PREV => Action::Prev,
+                    thumbbar::NEXT => Action::Next,
+                    _ => Action::PlayPause,
+                };
+                app.run_action(a, target);
             }
             Event::UserEvent(UserEvent::Media(b)) => {
                 use smtc::MediaButton as B;
