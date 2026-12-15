@@ -1,0 +1,5 @@
+visible:      {"ms":3000,"raf":170,"io":1,"vfc":75,"timers100":28,"vAdv":3.21,"paused":false,"realHidden":false,"realVis":"visible","ad":false}
+hidden:       {"ms":3000,"raf":0,"io":0,"vfc":0,"timers100":29,"vAdv":3.2,"paused":false,"realHidden":true,"realVis":"hidden","ad":false}
+hidden+stuck: {"ms":3000,"raf":170,"io":1,"vfc":75,"timers100":29,"vAdv":3.22,"paused":false,"realHidden":true,"realVis":"hidden","ad":false}
+hidden again: {"ms":3000,"raf":0,"io":0,"vfc":0,"timers100":28,"vAdv":3.21,"paused":false,"realHidden":true,"realVis":"hidden","ad":false}
+9176792 "YouTube Music Lite" visible=False iconic=True

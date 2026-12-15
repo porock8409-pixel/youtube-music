@@ -1,0 +1,8 @@
+5642242 "YouTube Music Lite" -> minimize
+probe: {"ms":2000,"raf":114,"io":1,"vfc":50,"timers100":19,"vAdv":2.2,"paused":false,"realHidden":false,"realVis":"visible","ad":false}
+[lite-d-hidden-render-hold] warmup 30s (cores=12)
+{"label":"lite-d-hidden-render-hold","run":1,"seconds":60,"procs":10,"cpu_pct":1.2,"private_mb":874.3,"ws_mb":883,"private_ws_mb":422.7,"at":"2026-12-15T16:08:06"}
+{"label":"lite-d-hidden-render-hold","run":2,"seconds":61,"procs":10,"cpu_pct":0.95,"private_mb":874.7,"ws_mb":887.5,"private_ws_mb":424.5,"at":"2026-12-15T16:09:07"}
+{"label":"lite-d-hidden-render-hold","run":3,"seconds":60.8,"procs":10,"cpu_pct":0.93,"private_mb":870.2,"ws_mb":894.6,"private_ws_mb":429.7,"at":"2026-12-15T16:10:08"}
+[lite-d-hidden-render-hold] CPU% 1.03 ± 0.15 | PrivateWS MB 425.63 ± 3.64 | Private(Commit) MB 873.07 ± 2.49 | WS MB 888.37 ± 5.85 | procs 10
+probe-after: {"ms":2000,"raf":0,"io":0,"vfc":0,"timers100":19,"vAdv":2.22,"paused":false,"realHidden":true,"realVis":"hidden","ad":false}

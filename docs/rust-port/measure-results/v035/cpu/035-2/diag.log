@@ -1,0 +1,52 @@
+2026-12-15 15:53:32.110 hidden=0 mini=0 host start v0.3.5 auto-skip=true
+2026-12-15 15:53:36.970 hidden=0 mini=0 song {"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:53:36.979 hidden=0 mini=0 ad-start {"vid":"dQw4w9WgXcQ","ps":-1,"skippable":false}
+2026-12-15 15:53:36.980 hidden=0 mini=0 host render-hold on why=ad
+2026-12-15 15:53:41.638 hidden=0 mini=0 skip-click {"vid":"dQw4w9WgXcQ","delay":813,"n":1,"x":799,"y":470}
+2026-12-15 15:53:41.676 hidden=0 mini=0 ad-end {"vid":"dQw4w9WgXcQ","ps":-1}
+2026-12-15 15:53:41.699 hidden=0 mini=0 emptied {"t":0,"dur":0,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:53:41.700 hidden=0 mini=0 waiting {"t":0,"dur":0,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:53:41.917 hidden=0 mini=0 ps {"ps":3,"ad":false,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:53:41.917 hidden=0 mini=0 playing {"t":0,"dur":213.1,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:53:41.988 hidden=0 mini=0 ps {"ps":1,"ad":false,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:53:44.964 hidden=0 mini=0 host render-hold off why=playing ms=7984
+2026-12-15 15:57:15.048 hidden=0 mini=0 ps {"ps":3,"ad":false,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:57:15.048 hidden=0 mini=0 host render-hold on why=ps3
+2026-12-15 15:57:15.048 hidden=0 mini=0 seek-back {"t":0,"dur":213.1,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:57:15.049 hidden=0 mini=0 waiting {"t":0,"dur":213.1,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:57:15.057 hidden=0 mini=0 playing {"t":0,"dur":213.1,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:57:15.316 hidden=0 mini=0 ps {"ps":1,"ad":false,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:57:18.966 hidden=0 mini=0 host render-hold off why=playing ms=3916
+2026-12-15 15:57:54.428 hidden=1 mini=0 host hide
+2026-12-15 16:01:05.138 hidden=1 mini=1 ad-start {"vid":"dQw4w9WgXcQ","ps":1,"skippable":false}
+2026-12-15 16:01:05.149 hidden=1 mini=1 host render-hold on why=ad
+2026-12-15 16:01:05.150 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"dQw4w9WgXcQ"}
+2026-12-15 16:01:05.168 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"dQw4w9WgXcQ"}
+2026-12-15 16:01:05.172 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"dQw4w9WgXcQ"}
+2026-12-15 16:01:05.418 hidden=1 mini=1 playing {"t":0,"dur":15,"vid":"dQw4w9WgXcQ"}
+2026-12-15 16:01:20.734 hidden=1 mini=1 ps {"ps":0,"ad":true,"vid":"dQw4w9WgXcQ"}
+2026-12-15 16:01:20.754 hidden=1 mini=1 ad-end {"vid":"dQw4w9WgXcQ","ps":0}
+2026-12-15 16:01:20.761 hidden=1 mini=1 pause {"t":0,"dur":0,"vid":"dQw4w9WgXcQ"}
+2026-12-15 16:01:20.772 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"dQw4w9WgXcQ"}
+2026-12-15 16:01:20.967 hidden=1 mini=1 stall-begin {"vid":"dQw4w9WgXcQ","ps":0,"ad":false,"paused":true,"rs":0,"dialog":true}
+2026-12-15 16:01:23.353 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"2esYeAVJygE"}
+2026-12-15 16:01:23.378 hidden=1 mini=1 ps {"ps":5,"ad":false,"vid":"2esYeAVJygE"}
+2026-12-15 16:01:23.462 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"2esYeAVJygE"}
+2026-12-15 16:01:23.476 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"2esYeAVJygE"}
+2026-12-15 16:01:23.487 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"2esYeAVJygE"}
+2026-12-15 16:01:23.492 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"2esYeAVJygE"}
+2026-12-15 16:01:23.688 hidden=1 mini=1 stall-end {"vid":"2esYeAVJygE","ms":2723,"tries":0}
+2026-12-15 16:01:23.689 hidden=1 mini=1 playing {"t":0,"dur":8277.5,"vid":"2esYeAVJygE"}
+2026-12-15 16:01:23.693 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"2esYeAVJygE"}
+2026-12-15 16:01:24.725 hidden=1 mini=1 song {"vid":"2esYeAVJygE"}
+2026-12-15 16:01:25.022 hidden=1 mini=1 host render-hold off why=playing ms=19871
+2026-12-15 16:01:51.815 hidden=1 mini=1 ps {"ps":2,"ad":false,"vid":"2esYeAVJygE"}
+2026-12-15 16:01:51.816 hidden=1 mini=1 host render-hold on why=ps2
+2026-12-15 16:01:51.826 hidden=1 mini=1 pause {"t":28.1,"dur":8277.5,"vid":"2esYeAVJygE"}
+2026-12-15 16:01:52.967 hidden=1 mini=1 stall-begin {"vid":"2esYeAVJygE","ps":2,"ad":false,"paused":true,"rs":4,"dialog":false}
+2026-12-15 16:01:56.967 hidden=1 mini=1 stall-recover {"vid":"2esYeAVJygE","ps":2,"ad":false,"try":1,"how":"play"}
+2026-12-15 16:01:56.972 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"2esYeAVJygE"}
+2026-12-15 16:01:56.972 hidden=1 mini=1 stall-end {"vid":"2esYeAVJygE","ms":4003,"tries":1}
+2026-12-15 16:01:56.973 hidden=1 mini=1 playing {"t":28.2,"dur":8277.5,"vid":"2esYeAVJygE"}
+2026-12-15 16:01:57.243 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"2esYeAVJygE"}
+2026-12-15 16:02:00.966 hidden=1 mini=1 host render-hold off why=playing ms=9150

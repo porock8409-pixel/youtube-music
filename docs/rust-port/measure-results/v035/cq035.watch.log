@@ -1,0 +1,50 @@
+    0.1 {"vid":"kJQP7kiw5Fk","ad":false,"ps":1,"paused":false,"t":2.1,"dur":281.5,"rs":4,"warn":false}
+    2.1 SEEK-END #1 kJQP7kiw5Fk
+    6.1 {"vid":"JGwWNGJdvx8","ad":false,"ps":null,"paused":null,"t":null,"dur":null,"rs":null,"warn":false}
+    6.1 NEXT kJQP7kiw5Fk -> JGwWNGJdvx8 url-change 4.0s after seek
+    8.1 {"vid":"JGwWNGJdvx8","ad":false,"ps":1,"paused":false,"t":0.2,"dur":263.2,"rs":4,"warn":false}
+   12.1 PLAYING JGwWNGJdvx8 t=4.2
+   12.1 SEEK-END #2 JGwWNGJdvx8
+   16.1 {"vid":"9bZkp7q19f0","ad":false,"ps":null,"paused":null,"t":null,"dur":null,"rs":null,"warn":false}
+   16.1 NEXT JGwWNGJdvx8 -> 9bZkp7q19f0 url-change 4.0s after seek
+   18.1 {"vid":"9bZkp7q19f0","ad":false,"ps":1,"paused":false,"t":0.8,"dur":252.2,"rs":4,"warn":false}
+   22.2 PLAYING 9bZkp7q19f0 t=4.8
+   22.2 SEEK-END #3 9bZkp7q19f0
+   26.2 {"vid":"9bZkp7q19f0","ad":false,"ps":0,"paused":true,"t":252.2,"dur":252.2,"rs":4,"warn":false}
+   28.2 {"vid":"OPf0YbXqDm0","ad":false,"ps":3,"paused":false,"t":0,"dur":270.4,"rs":1,"warn":false}
+   28.2 NEXT 9bZkp7q19f0 -> OPf0YbXqDm0 url-change 6.0s after seek
+   30.2 {"vid":"OPf0YbXqDm0","ad":false,"ps":1,"paused":false,"t":1.9,"dur":270.4,"rs":4,"warn":false}
+   34.2 PLAYING OPf0YbXqDm0 t=6
+   34.2 SEEK-END #4 OPf0YbXqDm0
+   38.3 {"vid":"RgKAFK5djSk","ad":false,"ps":null,"paused":null,"t":null,"dur":null,"rs":null,"warn":false}
+   38.3 NEXT OPf0YbXqDm0 -> RgKAFK5djSk url-change 4.1s after seek
+   40.4 {"vid":"RgKAFK5djSk","ad":false,"ps":1,"paused":false,"t":0.8,"dur":237.4,"rs":4,"warn":false}
+   44.4 PLAYING RgKAFK5djSk t=4.8
+   44.4 SEEK-END #5 RgKAFK5djSk
+   48.4 {"vid":"RgKAFK5djSk","ad":false,"ps":0,"paused":true,"t":237.4,"dur":237.4,"rs":4,"warn":false}
+   50.5 {"vid":"fJ9rUzIMcZQ","ad":false,"ps":1,"paused":false,"t":0,"dur":359.5,"rs":4,"warn":false}
+   50.5 NEXT RgKAFK5djSk -> fJ9rUzIMcZQ url-change 6.0s after seek
+   56.5 PLAYING fJ9rUzIMcZQ t=4.8
+   56.5 SEEK-END #6 fJ9rUzIMcZQ
+   60.5 {"vid":"60ItHLz5WEA","ad":false,"ps":null,"paused":null,"t":null,"dur":null,"rs":null,"warn":false}
+   60.5 NEXT fJ9rUzIMcZQ -> 60ItHLz5WEA url-change 4.0s after seek
+   62.6 {"vid":"60ItHLz5WEA","ad":false,"ps":1,"paused":false,"t":0.9,"dur":212.5,"rs":4,"warn":false}
+   66.6 PLAYING 60ItHLz5WEA t=4.9
+   66.6 SEEK-END #7 60ItHLz5WEA
+   70.6 {"vid":"60ItHLz5WEA","ad":false,"ps":0,"paused":true,"t":212.5,"dur":212.5,"rs":4,"warn":false}
+   72.7 {"vid":"dQw4w9WgXcQ","ad":false,"ps":3,"paused":false,"t":0,"dur":0,"rs":0,"warn":false}
+   72.7 NEXT 60ItHLz5WEA -> dQw4w9WgXcQ url-change 6.1s after seek
+   74.7 {"vid":"dQw4w9WgXcQ","ad":false,"ps":1,"paused":false,"t":1.6,"dur":213.1,"rs":4,"warn":false}
+   78.7 PLAYING dQw4w9WgXcQ t=5.6
+   78.7 SEEK-END #8 dQw4w9WgXcQ
+   82.8 {"vid":"dQw4w9WgXcQ","ad":false,"ps":0,"paused":true,"t":213.1,"dur":213.1,"rs":4,"warn":false}
+   84.8 {"vid":"hT_nvWreIhg","ad":false,"ps":1,"paused":false,"t":0.1,"dur":283.1,"rs":4,"warn":false}
+   84.8 NEXT dQw4w9WgXcQ -> hT_nvWreIhg url-change 6.0s after seek
+   88.8 PLAYING hT_nvWreIhg t=4.1
+   88.8 SEEK-END #9 hT_nvWreIhg
+   92.8 {"vid":"CevxZvSJLk8","ad":false,"ps":null,"paused":null,"t":null,"dur":null,"rs":null,"warn":false}
+   92.8 NEXT hT_nvWreIhg -> CevxZvSJLk8 url-change 4.0s after seek
+   94.8 {"vid":"CevxZvSJLk8","ad":false,"ps":1,"paused":false,"t":1,"dur":269.1,"rs":4,"warn":false}
+   98.8 PLAYING CevxZvSJLk8 t=5.1
+   98.8 SEEK-END #10 CevxZvSJLk8
+  100.8 DONE songs=10

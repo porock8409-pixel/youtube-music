@@ -1,0 +1,51 @@
+    0.0 {"ad":false,"ps":1,"paused":false,"t":5.4,"dur":213.1,"vid":"dQw4w9WgXcQ","skip":false,"vis":"visible","warn":false}
+   20.0 SEEK-END #1 dQw4w9WgXcQ dur=213.1
+   30.1 {"ad":false,"ps":0,"paused":true,"t":213.1,"dur":213.1,"vid":"dQw4w9WgXcQ","skip":false,"vis":"visible","warn":false}
+   35.1 {"ad":false,"ps":1,"paused":false,"t":3.7,"dur":290.7,"vid":"Qt2mbGP6vFI","skip":false,"vis":"visible","warn":false}
+   60.1 SEEK-END #2 Qt2mbGP6vFI dur=290.7
+   70.1 {"ad":false,"ps":0,"paused":true,"t":290.7,"dur":290.7,"vid":"Qt2mbGP6vFI","skip":false,"vis":"visible","warn":false}
+   75.2 {"ad":false,"ps":1,"paused":false,"t":3.9,"dur":12801.4,"vid":"DEWzT1geuPU","skip":false,"vis":"visible","warn":false}
+  100.2 SEEK-END #3 DEWzT1geuPU dur=12801.4
+  110.2 {"ad":false,"ps":0,"paused":true,"t":12801.4,"dur":12801.4,"vid":"DEWzT1geuPU","skip":false,"vis":"visible","warn":false}
+  115.3 {"ad":false,"ps":1,"paused":false,"t":3.9,"dur":10904.3,"vid":"GrDHGcM3orw","skip":false,"vis":"visible","warn":false}
+  140.3 SEEK-END #4 GrDHGcM3orw dur=10904.3
+  150.3 {"ad":false,"ps":0,"paused":true,"t":10904.3,"dur":10904.3,"vid":"GrDHGcM3orw","skip":false,"vis":"visible","warn":false}
+  155.4 {"ad":false,"ps":1,"paused":false,"t":3.3,"dur":4912.8,"vid":"lU298lGMs7w","skip":false,"vis":"visible","warn":false}
+  180.4 SEEK-END #5 lU298lGMs7w dur=4912.8
+  190.4 {"ad":false,"ps":0,"paused":true,"t":4912.8,"dur":4912.8,"vid":"lU298lGMs7w","skip":false,"vis":"visible","warn":false}
+  195.4 {"ad":false,"ps":1,"paused":false,"t":3.7,"dur":4771.6,"vid":"9n8HAqbPhKY","skip":false,"vis":"visible","warn":false}
+  220.5 SEEK-END #6 9n8HAqbPhKY dur=4771.6
+  230.5 {"ad":false,"ps":0,"paused":true,"t":4771.6,"dur":4771.6,"vid":"9n8HAqbPhKY","skip":false,"vis":"visible","warn":false}
+  235.5 {"ad":true,"ps":-1,"paused":false,"t":3.9,"dur":15,"vid":"xDvOyXE9Flc","skip":false,"vis":"visible","warn":false}
+  255.6 {"ad":false,"ps":1,"paused":false,"t":1.7,"dur":3727.3,"vid":"xDvOyXE9Flc","skip":false,"vis":"visible","warn":false}
+  280.6 SEEK-END #7 xDvOyXE9Flc dur=3727.3
+  290.6 {"ad":false,"ps":0,"paused":true,"t":3727.3,"dur":3727.3,"vid":"xDvOyXE9Flc","skip":false,"vis":"visible","warn":false}
+  295.6 {"ad":false,"ps":1,"paused":false,"t":2.8,"dur":10054.2,"vid":"HoQ-4QdoKOE","skip":false,"vis":"visible","warn":false}
+  320.7 SEEK-END #8 HoQ-4QdoKOE dur=10054.2
+  330.7 {"ad":false,"ps":0,"paused":true,"t":10054.2,"dur":10054.2,"vid":"HoQ-4QdoKOE","skip":false,"vis":"visible","warn":false}
+  335.7 {"ad":false,"ps":1,"paused":false,"t":3.1,"dur":7127.3,"vid":"0HrvNhTjXNE","skip":false,"vis":"visible","warn":false}
+  360.8 SEEK-END #9 0HrvNhTjXNE dur=7127.3
+  365.8 {"ad":true,"ps":3,"paused":false,"t":4.2,"dur":6,"vid":"0HrvNhTjXNE","skip":false,"vis":"visible","warn":false}
+  375.8 {"ad":false,"ps":1,"paused":false,"t":7120.1,"dur":7127.3,"vid":"0HrvNhTjXNE","skip":false,"vis":"visible","warn":false}
+  385.9 {"ad":false,"ps":3,"paused":false,"t":0,"dur":0,"vid":"6vntoTohDBk","skip":false,"vis":"visible","warn":false}
+  390.9 {"ad":false,"ps":1,"paused":false,"t":4.5,"dur":11544.3,"vid":"6vntoTohDBk","skip":false,"vis":"visible","warn":false}
+  416.0 SEEK-END #10 6vntoTohDBk dur=11544.3
+  426.1 {"ad":false,"ps":0,"paused":true,"t":11544.3,"dur":11544.3,"vid":"6vntoTohDBk","skip":false,"vis":"visible","warn":false}
+  441.1 {"ad":false,"ps":1,"paused":false,"t":1.1,"dur":203.3,"vid":"yPYZpwSpKmA","skip":false,"vis":"visible","warn":false}
+  466.2 SEEK-END #11 yPYZpwSpKmA dur=203.3
+  476.2 {"ad":false,"ps":1,"paused":false,"t":0.9,"dur":259.3,"vid":"yBwD4iYcWC4","skip":false,"vis":"visible","warn":false}
+  501.3 SEEK-END #12 yBwD4iYcWC4 dur=259.3
+  511.3 {"ad":false,"ps":1,"paused":false,"t":1.3,"dur":211,"vid":"eYuUAGXN0KM","skip":false,"vis":"visible","warn":false}
+  536.3 SEEK-END #13 eYuUAGXN0KM dur=211
+  546.4 {"ad":false,"ps":1,"paused":false,"t":0.3,"dur":220.2,"vid":"VBssFzSx6sI","skip":false,"vis":"visible","warn":false}
+  571.4 SEEK-END #14 VBssFzSx6sI dur=220.2
+  581.4 {"ad":true,"ps":-1,"paused":false,"t":1,"dur":27.9,"vid":"dQw4w9WgXcQ","skip":false,"vis":"visible","warn":false}
+  586.4 {"ad":true,"ps":-1,"paused":false,"t":6,"dur":27.9,"vid":"dQw4w9WgXcQ","skip":true,"vis":"visible","warn":false}
+  591.5 {"ad":false,"ps":1,"paused":false,"t":3.7,"dur":213.1,"vid":"dQw4w9WgXcQ","skip":false,"vis":"visible","warn":false}
+  802.1 {"ad":true,"ps":-1,"paused":false,"t":0.8,"dur":6,"vid":"C2xel6q0yao","skip":false,"vis":"visible","warn":false}
+  817.1 {"ad":false,"ps":1,"paused":false,"t":3.1,"dur":291.8,"vid":"C2xel6q0yao","skip":false,"vis":"visible","warn":false}
+  842.2 SEEK-END #15 C2xel6q0yao dur=291.8
+  852.2 {"ad":false,"ps":1,"paused":false,"t":1,"dur":238,"vid":"_b5V1wchZJU","skip":false,"vis":"visible","warn":false}
+  877.3 SEEK-END #16 _b5V1wchZJU dur=238
+  887.3 {"ad":false,"ps":1,"paused":false,"t":0.8,"dur":263.1,"vid":"DqZS89jFCFg","skip":false,"vis":"visible","warn":false}
+  902.4 DONE songEnds=16

@@ -1,0 +1,407 @@
+2026-12-15 14:50:27.617 hidden=0 mini=0 host start v0.3.5 auto-skip=true
+2026-12-15 14:50:32.895 hidden=0 mini=0 song {"vid":"dQw4w9WgXcQ"}
+2026-12-15 14:50:32.902 hidden=0 mini=0 ad-start {"vid":"dQw4w9WgXcQ","ps":-1,"skippable":false}
+2026-12-15 14:50:32.902 hidden=0 mini=0 host render-hold on why=ad
+2026-12-15 14:50:37.699 hidden=0 mini=0 skip-click {"vid":"dQw4w9WgXcQ","delay":940,"n":1,"x":813,"y":467}
+2026-12-15 14:50:37.750 hidden=0 mini=0 ad-end {"vid":"dQw4w9WgXcQ","ps":-1}
+2026-12-15 14:50:37.784 hidden=0 mini=0 emptied {"t":0,"dur":0,"vid":"dQw4w9WgXcQ"}
+2026-12-15 14:50:37.786 hidden=0 mini=0 waiting {"t":0,"dur":0,"vid":"dQw4w9WgXcQ"}
+2026-12-15 14:50:38.002 hidden=0 mini=0 ps {"ps":3,"ad":false,"vid":"dQw4w9WgXcQ"}
+2026-12-15 14:50:38.003 hidden=0 mini=0 playing {"t":0,"dur":213.1,"vid":"dQw4w9WgXcQ"}
+2026-12-15 14:50:38.030 hidden=0 mini=0 ps {"ps":1,"ad":false,"vid":"dQw4w9WgXcQ"}
+2026-12-15 14:50:40.898 hidden=0 mini=0 host render-hold off why=playing ms=7995
+2026-12-15 14:50:43.304 hidden=1 mini=0 host hide
+2026-12-15 14:51:03.500 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"dQw4w9WgXcQ"}
+2026-12-15 14:51:03.501 hidden=1 mini=1 host render-hold on why=ps3
+2026-12-15 14:51:03.505 hidden=1 mini=1 waiting {"t":205.1,"dur":213.1,"vid":"dQw4w9WgXcQ"}
+2026-12-15 14:51:03.562 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"dQw4w9WgXcQ"}
+2026-12-15 14:51:03.563 hidden=1 mini=1 playing {"t":205.1,"dur":213.1,"vid":"dQw4w9WgXcQ"}
+2026-12-15 14:51:06.898 hidden=1 mini=1 host render-hold off why=playing ms=3395
+2026-12-15 14:51:11.701 hidden=1 mini=1 ps {"ps":0,"ad":false,"vid":"dQw4w9WgXcQ"}
+2026-12-15 14:51:11.701 hidden=1 mini=1 host render-hold on why=ps0
+2026-12-15 14:51:11.721 hidden=1 mini=1 pause {"t":213.1,"dur":213.1,"vid":"dQw4w9WgXcQ"}
+2026-12-15 14:51:12.898 hidden=1 mini=1 stall-begin {"vid":"dQw4w9WgXcQ","ps":0,"ad":false,"paused":true,"rs":4,"dialog":true}
+2026-12-15 14:51:14.295 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"Qt2mbGP6vFI"}
+2026-12-15 14:51:14.312 hidden=1 mini=1 ps {"ps":5,"ad":false,"vid":"Qt2mbGP6vFI"}
+2026-12-15 14:51:14.372 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"Qt2mbGP6vFI"}
+2026-12-15 14:51:14.381 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"Qt2mbGP6vFI"}
+2026-12-15 14:51:14.389 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"Qt2mbGP6vFI"}
+2026-12-15 14:51:14.393 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"Qt2mbGP6vFI"}
+2026-12-15 14:51:14.715 hidden=1 mini=1 stall-end {"vid":"Qt2mbGP6vFI","ms":1817,"tries":0}
+2026-12-15 14:51:14.715 hidden=1 mini=1 playing {"t":0,"dur":290.7,"vid":"Qt2mbGP6vFI"}
+2026-12-15 14:51:14.735 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"Qt2mbGP6vFI"}
+2026-12-15 14:51:14.899 hidden=1 mini=1 song {"vid":"Qt2mbGP6vFI"}
+2026-12-15 14:51:15.293 hidden=1 mini=1 host render-hold off why=playing ms=3591
+2026-12-15 14:51:43.580 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"Qt2mbGP6vFI"}
+2026-12-15 14:51:43.581 hidden=1 mini=1 host render-hold on why=ps3
+2026-12-15 14:51:43.581 hidden=1 mini=1 waiting {"t":282.7,"dur":290.7,"vid":"Qt2mbGP6vFI"}
+2026-12-15 14:51:43.786 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"Qt2mbGP6vFI"}
+2026-12-15 14:51:43.787 hidden=1 mini=1 playing {"t":282.7,"dur":290.7,"vid":"Qt2mbGP6vFI"}
+2026-12-15 14:51:46.897 hidden=1 mini=1 host render-hold off why=playing ms=3317
+2026-12-15 14:51:51.813 hidden=1 mini=1 ps {"ps":0,"ad":false,"vid":"Qt2mbGP6vFI"}
+2026-12-15 14:51:51.814 hidden=1 mini=1 host render-hold on why=ps0
+2026-12-15 14:51:51.831 hidden=1 mini=1 pause {"t":290.7,"dur":290.7,"vid":"Qt2mbGP6vFI"}
+2026-12-15 14:51:52.898 hidden=1 mini=1 stall-begin {"vid":"Qt2mbGP6vFI","ps":0,"ad":false,"paused":true,"rs":4,"dialog":false}
+2026-12-15 14:51:54.370 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"DEWzT1geuPU"}
+2026-12-15 14:51:54.380 hidden=1 mini=1 ps {"ps":5,"ad":false,"vid":"DEWzT1geuPU"}
+2026-12-15 14:51:54.409 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"DEWzT1geuPU"}
+2026-12-15 14:51:54.414 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"DEWzT1geuPU"}
+2026-12-15 14:51:54.422 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"DEWzT1geuPU"}
+2026-12-15 14:51:54.428 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"DEWzT1geuPU"}
+2026-12-15 14:51:54.649 hidden=1 mini=1 stall-end {"vid":"DEWzT1geuPU","ms":1751,"tries":0}
+2026-12-15 14:51:54.649 hidden=1 mini=1 playing {"t":0,"dur":12801.4,"vid":"DEWzT1geuPU"}
+2026-12-15 14:51:54.650 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"DEWzT1geuPU"}
+2026-12-15 14:51:54.897 hidden=1 mini=1 song {"vid":"DEWzT1geuPU"}
+2026-12-15 14:51:55.637 hidden=1 mini=1 host render-hold off why=playing ms=3823
+2026-12-15 14:52:23.672 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"DEWzT1geuPU"}
+2026-12-15 14:52:23.673 hidden=1 mini=1 host render-hold on why=ps3
+2026-12-15 14:52:23.673 hidden=1 mini=1 waiting {"t":12793.4,"dur":12801.4,"vid":"DEWzT1geuPU"}
+2026-12-15 14:52:23.852 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"DEWzT1geuPU"}
+2026-12-15 14:52:23.853 hidden=1 mini=1 playing {"t":12793.4,"dur":12801.4,"vid":"DEWzT1geuPU"}
+2026-12-15 14:52:26.897 hidden=1 mini=1 host render-hold off why=playing ms=3224
+2026-12-15 14:52:31.957 hidden=1 mini=1 ps {"ps":0,"ad":false,"vid":"DEWzT1geuPU"}
+2026-12-15 14:52:31.957 hidden=1 mini=1 host render-hold on why=ps0
+2026-12-15 14:52:31.969 hidden=1 mini=1 pause {"t":12801.4,"dur":12801.4,"vid":"DEWzT1geuPU"}
+2026-12-15 14:52:32.899 hidden=1 mini=1 stall-begin {"vid":"DEWzT1geuPU","ps":0,"ad":false,"paused":true,"rs":4,"dialog":false}
+2026-12-15 14:52:34.519 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"GrDHGcM3orw"}
+2026-12-15 14:52:34.535 hidden=1 mini=1 ps {"ps":5,"ad":false,"vid":"GrDHGcM3orw"}
+2026-12-15 14:52:34.544 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"GrDHGcM3orw"}
+2026-12-15 14:52:34.548 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"GrDHGcM3orw"}
+2026-12-15 14:52:34.579 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"GrDHGcM3orw"}
+2026-12-15 14:52:34.587 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"GrDHGcM3orw"}
+2026-12-15 14:52:34.722 hidden=1 mini=1 stall-end {"vid":"GrDHGcM3orw","ms":1823,"tries":0}
+2026-12-15 14:52:34.722 hidden=1 mini=1 playing {"t":0,"dur":10904.3,"vid":"GrDHGcM3orw"}
+2026-12-15 14:52:34.731 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"GrDHGcM3orw"}
+2026-12-15 14:52:34.897 hidden=1 mini=1 song {"vid":"GrDHGcM3orw"}
+2026-12-15 14:52:36.125 hidden=1 mini=1 host render-hold off why=playing ms=4167
+2026-12-15 14:53:03.761 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"GrDHGcM3orw"}
+2026-12-15 14:53:03.762 hidden=1 mini=1 host render-hold on why=ps3
+2026-12-15 14:53:03.763 hidden=1 mini=1 waiting {"t":10896.3,"dur":10904.3,"vid":"GrDHGcM3orw"}
+2026-12-15 14:53:04.570 hidden=1 mini=1 playing {"t":10896.3,"dur":10904.3,"vid":"GrDHGcM3orw"}
+2026-12-15 14:53:04.841 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"GrDHGcM3orw"}
+2026-12-15 14:53:06.899 hidden=1 mini=1 host render-hold off why=playing ms=3135
+2026-12-15 14:53:12.698 hidden=1 mini=1 ps {"ps":0,"ad":false,"vid":"GrDHGcM3orw"}
+2026-12-15 14:53:12.698 hidden=1 mini=1 host render-hold on why=ps0
+2026-12-15 14:53:12.720 hidden=1 mini=1 pause {"t":10904.3,"dur":10904.3,"vid":"GrDHGcM3orw"}
+2026-12-15 14:53:12.899 hidden=1 mini=1 stall-begin {"vid":"GrDHGcM3orw","ps":0,"ad":false,"paused":true,"rs":4,"dialog":false}
+2026-12-15 14:53:15.283 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"lU298lGMs7w"}
+2026-12-15 14:53:15.295 hidden=1 mini=1 ps {"ps":5,"ad":false,"vid":"lU298lGMs7w"}
+2026-12-15 14:53:15.303 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"lU298lGMs7w"}
+2026-12-15 14:53:15.309 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"lU298lGMs7w"}
+2026-12-15 14:53:15.347 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"lU298lGMs7w"}
+2026-12-15 14:53:15.358 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"lU298lGMs7w"}
+2026-12-15 14:53:15.482 hidden=1 mini=1 stall-end {"vid":"lU298lGMs7w","ms":2585,"tries":0}
+2026-12-15 14:53:15.484 hidden=1 mini=1 playing {"t":0,"dur":4912.8,"vid":"lU298lGMs7w"}
+2026-12-15 14:53:15.489 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"lU298lGMs7w"}
+2026-12-15 14:53:16.235 hidden=1 mini=1 song {"vid":"lU298lGMs7w"}
+2026-12-15 14:53:16.898 hidden=1 mini=1 host render-hold off why=playing ms=4200
+2026-12-15 14:53:43.853 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"lU298lGMs7w"}
+2026-12-15 14:53:43.853 hidden=1 mini=1 host render-hold on why=ps3
+2026-12-15 14:53:43.854 hidden=1 mini=1 waiting {"t":4904.8,"dur":4912.8,"vid":"lU298lGMs7w"}
+2026-12-15 14:53:44.146 hidden=1 mini=1 playing {"t":4904.8,"dur":4912.8,"vid":"lU298lGMs7w"}
+2026-12-15 14:53:44.424 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"lU298lGMs7w"}
+2026-12-15 14:53:46.897 hidden=1 mini=1 host render-hold off why=playing ms=3043
+2026-12-15 14:53:52.325 hidden=1 mini=1 ps {"ps":0,"ad":false,"vid":"lU298lGMs7w"}
+2026-12-15 14:53:52.326 hidden=1 mini=1 host render-hold on why=ps0
+2026-12-15 14:53:52.343 hidden=1 mini=1 pause {"t":4912.8,"dur":4912.8,"vid":"lU298lGMs7w"}
+2026-12-15 14:53:52.900 hidden=1 mini=1 stall-begin {"vid":"lU298lGMs7w","ps":0,"ad":false,"paused":true,"rs":4,"dialog":false}
+2026-12-15 14:53:54.899 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"9n8HAqbPhKY"}
+2026-12-15 14:53:54.910 hidden=1 mini=1 ps {"ps":5,"ad":false,"vid":"9n8HAqbPhKY"}
+2026-12-15 14:53:54.915 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"9n8HAqbPhKY"}
+2026-12-15 14:53:54.921 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"9n8HAqbPhKY"}
+2026-12-15 14:53:54.942 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"9n8HAqbPhKY"}
+2026-12-15 14:53:54.948 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"9n8HAqbPhKY"}
+2026-12-15 14:53:54.948 hidden=1 mini=1 song {"vid":"9n8HAqbPhKY"}
+2026-12-15 14:53:55.074 hidden=1 mini=1 stall-end {"vid":"9n8HAqbPhKY","ms":2175,"tries":0}
+2026-12-15 14:53:55.074 hidden=1 mini=1 playing {"t":0,"dur":4771.6,"vid":"9n8HAqbPhKY"}
+2026-12-15 14:53:55.175 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"9n8HAqbPhKY"}
+2026-12-15 14:53:56.898 hidden=1 mini=1 host render-hold off why=playing ms=4571
+2026-12-15 14:54:23.940 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"9n8HAqbPhKY"}
+2026-12-15 14:54:23.940 hidden=1 mini=1 host render-hold on why=ps3
+2026-12-15 14:54:23.941 hidden=1 mini=1 waiting {"t":4763.6,"dur":4771.6,"vid":"9n8HAqbPhKY"}
+2026-12-15 14:54:24.131 hidden=1 mini=1 playing {"t":4763.6,"dur":4771.6,"vid":"9n8HAqbPhKY"}
+2026-12-15 14:54:24.399 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"9n8HAqbPhKY"}
+2026-12-15 14:54:26.898 hidden=1 mini=1 host render-hold off why=playing ms=2956
+2026-12-15 14:54:32.207 hidden=1 mini=1 ps {"ps":0,"ad":false,"vid":"9n8HAqbPhKY"}
+2026-12-15 14:54:32.208 hidden=1 mini=1 host render-hold on why=ps0
+2026-12-15 14:54:32.216 hidden=1 mini=1 pause {"t":4771.6,"dur":4771.6,"vid":"9n8HAqbPhKY"}
+2026-12-15 14:54:32.899 hidden=1 mini=1 stall-begin {"vid":"9n8HAqbPhKY","ps":0,"ad":false,"paused":true,"rs":4,"dialog":false}
+2026-12-15 14:54:34.776 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:54:34.786 hidden=1 mini=1 ps {"ps":5,"ad":false,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:54:34.808 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:54:34.834 hidden=1 mini=1 ad-start {"vid":"xDvOyXE9Flc","ps":-1,"skippable":false}
+2026-12-15 14:54:34.842 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:54:34.849 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:54:34.906 hidden=1 mini=1 song {"vid":"xDvOyXE9Flc"}
+2026-12-15 14:54:35.041 hidden=1 mini=1 stall-end {"vid":"xDvOyXE9Flc","ms":2143,"tries":0}
+2026-12-15 14:54:35.042 hidden=1 mini=1 playing {"t":0,"dur":15,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:54:50.155 hidden=1 mini=1 pause {"t":0,"dur":0,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:54:50.163 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:54:50.167 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:54:50.386 hidden=1 mini=1 playing {"t":0,"dur":25.4,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:54:57.024 hidden=1 mini=1 skip-click {"vid":"xDvOyXE9Flc","delay":1112,"n":1,"x":827,"y":475}
+2026-12-15 14:54:57.062 hidden=1 mini=1 ad-end {"vid":"xDvOyXE9Flc","ps":-1}
+2026-12-15 14:54:57.074 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:54:57.077 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:54:57.186 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:54:57.187 hidden=1 mini=1 playing {"t":0,"dur":3727.3,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:54:57.301 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:55:00.899 hidden=1 mini=1 host render-hold off why=playing ms=28690
+2026-12-15 14:55:24.063 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:55:24.064 hidden=1 mini=1 host render-hold on why=ps3
+2026-12-15 14:55:24.065 hidden=1 mini=1 waiting {"t":3719.3,"dur":3727.3,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:55:24.900 hidden=1 mini=1 stall-begin {"vid":"xDvOyXE9Flc","ps":3,"ad":false,"paused":false,"rs":1,"dialog":false}
+2026-12-15 14:55:25.251 hidden=1 mini=1 stall-end {"vid":"xDvOyXE9Flc","ms":351,"tries":0}
+2026-12-15 14:55:25.251 hidden=1 mini=1 playing {"t":3719.3,"dur":3727.3,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:55:25.511 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:55:28.898 hidden=1 mini=1 host render-hold off why=playing ms=4834
+2026-12-15 14:55:33.438 hidden=1 mini=1 ps {"ps":0,"ad":false,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:55:33.439 hidden=1 mini=1 host render-hold on why=ps0
+2026-12-15 14:55:33.446 hidden=1 mini=1 pause {"t":3727.3,"dur":3727.3,"vid":"xDvOyXE9Flc"}
+2026-12-15 14:55:34.899 hidden=1 mini=1 stall-begin {"vid":"xDvOyXE9Flc","ps":0,"ad":false,"paused":true,"rs":4,"dialog":false}
+2026-12-15 14:55:35.988 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"HoQ-4QdoKOE"}
+2026-12-15 14:55:35.997 hidden=1 mini=1 ps {"ps":5,"ad":false,"vid":"HoQ-4QdoKOE"}
+2026-12-15 14:55:36.026 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"HoQ-4QdoKOE"}
+2026-12-15 14:55:36.029 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"HoQ-4QdoKOE"}
+2026-12-15 14:55:36.036 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"HoQ-4QdoKOE"}
+2026-12-15 14:55:36.043 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"HoQ-4QdoKOE"}
+2026-12-15 14:55:36.232 hidden=1 mini=1 stall-end {"vid":"HoQ-4QdoKOE","ms":1333,"tries":0}
+2026-12-15 14:55:36.232 hidden=1 mini=1 playing {"t":0,"dur":10054.2,"vid":"HoQ-4QdoKOE"}
+2026-12-15 14:55:36.247 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"HoQ-4QdoKOE"}
+2026-12-15 14:55:36.939 hidden=1 mini=1 song {"vid":"HoQ-4QdoKOE"}
+2026-12-15 14:55:37.085 hidden=1 mini=1 host render-hold off why=playing ms=3645
+2026-12-15 14:56:04.166 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"HoQ-4QdoKOE"}
+2026-12-15 14:56:04.167 hidden=1 mini=1 host render-hold on why=ps3
+2026-12-15 14:56:04.168 hidden=1 mini=1 waiting {"t":10046.2,"dur":10054.2,"vid":"HoQ-4QdoKOE"}
+2026-12-15 14:56:04.900 hidden=1 mini=1 stall-begin {"vid":"HoQ-4QdoKOE","ps":3,"ad":false,"paused":false,"rs":1,"dialog":false}
+2026-12-15 14:56:05.136 hidden=1 mini=1 stall-end {"vid":"HoQ-4QdoKOE","ms":237,"tries":0}
+2026-12-15 14:56:05.136 hidden=1 mini=1 playing {"t":10046.2,"dur":10054.2,"vid":"HoQ-4QdoKOE"}
+2026-12-15 14:56:05.399 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"HoQ-4QdoKOE"}
+2026-12-15 14:56:08.899 hidden=1 mini=1 host render-hold off why=playing ms=4732
+2026-12-15 14:56:13.229 hidden=1 mini=1 ps {"ps":0,"ad":false,"vid":"HoQ-4QdoKOE"}
+2026-12-15 14:56:13.230 hidden=1 mini=1 host render-hold on why=ps0
+2026-12-15 14:56:13.239 hidden=1 mini=1 pause {"t":10054.2,"dur":10054.2,"vid":"HoQ-4QdoKOE"}
+2026-12-15 14:56:14.900 hidden=1 mini=1 stall-begin {"vid":"HoQ-4QdoKOE","ps":0,"ad":false,"paused":true,"rs":4,"dialog":false}
+2026-12-15 14:56:15.801 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:15.814 hidden=1 mini=1 ps {"ps":5,"ad":false,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:15.850 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:15.853 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:15.862 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:15.869 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:16.032 hidden=1 mini=1 stall-end {"vid":"0HrvNhTjXNE","ms":1131,"tries":0}
+2026-12-15 14:56:16.032 hidden=1 mini=1 playing {"t":0,"dur":7127.3,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:16.049 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:16.950 hidden=1 mini=1 song {"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:16.954 hidden=1 mini=1 host render-hold off why=playing ms=3725
+2026-12-15 14:56:44.257 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:44.258 hidden=1 mini=1 host render-hold on why=ps3
+2026-12-15 14:56:44.259 hidden=1 mini=1 waiting {"t":7119.3,"dur":7127.3,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:44.725 hidden=1 mini=1 playing {"t":7119.3,"dur":7127.3,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:44.872 hidden=1 mini=1 ad-start {"vid":"0HrvNhTjXNE","ps":3,"skippable":false}
+2026-12-15 14:56:44.890 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:44.892 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:44.897 hidden=1 mini=1 stall-begin {"vid":"0HrvNhTjXNE","ps":3,"ad":true,"paused":false,"rs":0,"dialog":false}
+2026-12-15 14:56:45.025 hidden=1 mini=1 stall-end {"vid":"0HrvNhTjXNE","ms":130,"tries":0}
+2026-12-15 14:56:45.025 hidden=1 mini=1 playing {"t":0,"dur":6,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:51.131 hidden=1 mini=1 pause {"t":0,"dur":0,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:51.147 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:51.152 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:51.296 hidden=1 mini=1 playing {"t":0,"dur":45.1,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:58.223 hidden=1 mini=1 skip-click {"vid":"0HrvNhTjXNE","delay":1393,"n":1,"x":810,"y":473}
+2026-12-15 14:56:58.298 hidden=1 mini=1 ad-end {"vid":"0HrvNhTjXNE","ps":3}
+2026-12-15 14:56:58.326 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:58.329 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:58.498 hidden=1 mini=1 playing {"t":7119.4,"dur":7127.3,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:56:58.600 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:57:00.901 hidden=1 mini=1 host render-hold off why=playing ms=16641
+2026-12-15 14:57:06.755 hidden=1 mini=1 ps {"ps":0,"ad":false,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:57:06.756 hidden=1 mini=1 host render-hold on why=ps0
+2026-12-15 14:57:06.766 hidden=1 mini=1 pause {"t":7127.3,"dur":7127.3,"vid":"0HrvNhTjXNE"}
+2026-12-15 14:57:06.901 hidden=1 mini=1 stall-begin {"vid":"0HrvNhTjXNE","ps":0,"ad":false,"paused":true,"rs":4,"dialog":false}
+2026-12-15 14:57:09.307 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"6vntoTohDBk"}
+2026-12-15 14:57:09.321 hidden=1 mini=1 ps {"ps":5,"ad":false,"vid":"6vntoTohDBk"}
+2026-12-15 14:57:09.353 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"6vntoTohDBk"}
+2026-12-15 14:57:09.360 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"6vntoTohDBk"}
+2026-12-15 14:57:09.370 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"6vntoTohDBk"}
+2026-12-15 14:57:09.378 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"6vntoTohDBk"}
+2026-12-15 14:57:09.822 hidden=1 mini=1 stall-end {"vid":"6vntoTohDBk","ms":2922,"tries":0}
+2026-12-15 14:57:09.822 hidden=1 mini=1 playing {"t":0,"dur":11544.3,"vid":"6vntoTohDBk"}
+2026-12-15 14:57:09.935 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"6vntoTohDBk"}
+2026-12-15 14:57:10.579 hidden=1 mini=1 song {"vid":"6vntoTohDBk"}
+2026-12-15 14:57:10.899 hidden=1 mini=1 host render-hold off why=playing ms=4143
+2026-12-15 14:57:39.440 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"6vntoTohDBk"}
+2026-12-15 14:57:39.440 hidden=1 mini=1 host render-hold on why=ps3
+2026-12-15 14:57:39.441 hidden=1 mini=1 waiting {"t":11536.3,"dur":11544.3,"vid":"6vntoTohDBk"}
+2026-12-15 14:57:40.902 hidden=1 mini=1 stall-begin {"vid":"6vntoTohDBk","ps":3,"ad":false,"paused":false,"rs":1,"dialog":false}
+2026-12-15 14:57:41.198 hidden=1 mini=1 stall-end {"vid":"6vntoTohDBk","ms":296,"tries":0}
+2026-12-15 14:57:41.198 hidden=1 mini=1 playing {"t":11536.3,"dur":11544.3,"vid":"6vntoTohDBk"}
+2026-12-15 14:57:41.456 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"6vntoTohDBk"}
+2026-12-15 14:57:44.900 hidden=1 mini=1 host render-hold off why=playing ms=5458
+2026-12-15 14:57:49.474 hidden=1 mini=1 ps {"ps":0,"ad":false,"vid":"6vntoTohDBk"}
+2026-12-15 14:57:49.475 hidden=1 mini=1 host render-hold on why=ps0
+2026-12-15 14:57:49.509 hidden=1 mini=1 pause {"t":11544.3,"dur":11544.3,"vid":"6vntoTohDBk"}
+2026-12-15 14:57:50.900 hidden=1 mini=1 stall-begin {"vid":"6vntoTohDBk","ps":0,"ad":false,"paused":true,"rs":4,"dialog":false}
+2026-12-15 14:57:52.509 hidden=1 mini=1 host render-3s why=ended
+2026-12-15 14:57:58.899 hidden=1 mini=1 host render-3s why=stall
+2026-12-15 14:57:58.899 hidden=1 mini=1 stall-recover {"vid":"6vntoTohDBk","ps":0,"ad":false,"try":1,"how":"render"}
+2026-12-15 14:58:02.901 hidden=1 mini=1 stall-recover {"vid":"6vntoTohDBk","ps":0,"ad":false,"try":2,"how":"next"}
+2026-12-15 14:58:03.060 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"yPYZpwSpKmA"}
+2026-12-15 14:58:03.074 hidden=1 mini=1 ps {"ps":5,"ad":false,"vid":"yPYZpwSpKmA"}
+2026-12-15 14:58:03.111 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"yPYZpwSpKmA"}
+2026-12-15 14:58:03.115 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"yPYZpwSpKmA"}
+2026-12-15 14:58:03.141 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"yPYZpwSpKmA"}
+2026-12-15 14:58:03.146 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"yPYZpwSpKmA"}
+2026-12-15 14:58:03.415 hidden=1 mini=1 stall-end {"vid":"yPYZpwSpKmA","ms":12516,"tries":2}
+2026-12-15 14:58:03.416 hidden=1 mini=1 playing {"t":0,"dur":203.3,"vid":"yPYZpwSpKmA"}
+2026-12-15 14:58:03.425 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"yPYZpwSpKmA"}
+2026-12-15 14:58:04.259 hidden=1 mini=1 song {"vid":"yPYZpwSpKmA"}
+2026-12-15 14:58:04.900 hidden=1 mini=1 host render-hold off why=playing ms=15424
+2026-12-15 14:58:29.633 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"yPYZpwSpKmA"}
+2026-12-15 14:58:29.634 hidden=1 mini=1 host render-hold on why=ps3
+2026-12-15 14:58:29.635 hidden=1 mini=1 waiting {"t":195.3,"dur":203.3,"vid":"yPYZpwSpKmA"}
+2026-12-15 14:58:29.739 hidden=1 mini=1 playing {"t":195.3,"dur":203.3,"vid":"yPYZpwSpKmA"}
+2026-12-15 14:58:30.000 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"yPYZpwSpKmA"}
+2026-12-15 14:58:32.900 hidden=1 mini=1 host render-hold off why=playing ms=3265
+2026-12-15 14:58:37.965 hidden=1 mini=1 ps {"ps":0,"ad":false,"vid":"yPYZpwSpKmA"}
+2026-12-15 14:58:37.965 hidden=1 mini=1 host render-hold on why=ps0
+2026-12-15 14:58:37.989 hidden=1 mini=1 pause {"t":203.3,"dur":203.3,"vid":"yPYZpwSpKmA"}
+2026-12-15 14:58:38.010 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"yBwD4iYcWC4"}
+2026-12-15 14:58:38.054 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"yBwD4iYcWC4"}
+2026-12-15 14:58:38.083 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"yBwD4iYcWC4"}
+2026-12-15 14:58:38.087 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"yBwD4iYcWC4"}
+2026-12-15 14:58:38.728 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"yBwD4iYcWC4"}
+2026-12-15 14:58:38.735 hidden=1 mini=1 playing {"t":0,"dur":259.3,"vid":"yBwD4iYcWC4"}
+2026-12-15 14:58:39.024 hidden=1 mini=1 song {"vid":"yBwD4iYcWC4"}
+2026-12-15 14:58:39.030 hidden=1 mini=1 host render-hold off why=playing ms=1064
+2026-12-15 14:59:04.707 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"yBwD4iYcWC4"}
+2026-12-15 14:59:04.708 hidden=1 mini=1 host render-hold on why=ps3
+2026-12-15 14:59:04.708 hidden=1 mini=1 waiting {"t":251.3,"dur":259.3,"vid":"yBwD4iYcWC4"}
+2026-12-15 14:59:04.853 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"yBwD4iYcWC4"}
+2026-12-15 14:59:04.856 hidden=1 mini=1 playing {"t":251.3,"dur":259.3,"vid":"yBwD4iYcWC4"}
+2026-12-15 14:59:06.902 hidden=1 mini=1 host render-hold off why=playing ms=2194
+2026-12-15 14:59:12.923 hidden=1 mini=1 ps {"ps":0,"ad":false,"vid":"yBwD4iYcWC4"}
+2026-12-15 14:59:12.924 hidden=1 mini=1 host render-hold on why=ps0
+2026-12-15 14:59:12.949 hidden=1 mini=1 pause {"t":259.3,"dur":259.3,"vid":"yBwD4iYcWC4"}
+2026-12-15 14:59:12.964 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"eYuUAGXN0KM"}
+2026-12-15 14:59:12.975 hidden=1 mini=1 ps {"ps":5,"ad":false,"vid":"eYuUAGXN0KM"}
+2026-12-15 14:59:13.013 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"eYuUAGXN0KM"}
+2026-12-15 14:59:13.018 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"eYuUAGXN0KM"}
+2026-12-15 14:59:13.062 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"eYuUAGXN0KM"}
+2026-12-15 14:59:13.066 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"eYuUAGXN0KM"}
+2026-12-15 14:59:13.409 hidden=1 mini=1 playing {"t":0,"dur":211,"vid":"eYuUAGXN0KM"}
+2026-12-15 14:59:13.426 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"eYuUAGXN0KM"}
+2026-12-15 14:59:14.153 hidden=1 mini=1 song {"vid":"eYuUAGXN0KM"}
+2026-12-15 14:59:14.900 hidden=1 mini=1 host render-hold off why=playing ms=1976
+2026-12-15 14:59:39.769 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"eYuUAGXN0KM"}
+2026-12-15 14:59:39.770 hidden=1 mini=1 host render-hold on why=ps3
+2026-12-15 14:59:39.771 hidden=1 mini=1 waiting {"t":203,"dur":211,"vid":"eYuUAGXN0KM"}
+2026-12-15 14:59:39.862 hidden=1 mini=1 playing {"t":203,"dur":211,"vid":"eYuUAGXN0KM"}
+2026-12-15 14:59:40.127 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"eYuUAGXN0KM"}
+2026-12-15 14:59:42.900 hidden=1 mini=1 host render-hold off why=playing ms=3130
+2026-12-15 14:59:47.989 hidden=1 mini=1 ps {"ps":0,"ad":false,"vid":"eYuUAGXN0KM"}
+2026-12-15 14:59:47.989 hidden=1 mini=1 host render-hold on why=ps0
+2026-12-15 14:59:48.014 hidden=1 mini=1 pause {"t":211,"dur":211,"vid":"eYuUAGXN0KM"}
+2026-12-15 14:59:48.031 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"VBssFzSx6sI"}
+2026-12-15 14:59:48.044 hidden=1 mini=1 ps {"ps":5,"ad":false,"vid":"VBssFzSx6sI"}
+2026-12-15 14:59:48.075 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"VBssFzSx6sI"}
+2026-12-15 14:59:48.082 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"VBssFzSx6sI"}
+2026-12-15 14:59:48.137 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"VBssFzSx6sI"}
+2026-12-15 14:59:48.145 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"VBssFzSx6sI"}
+2026-12-15 14:59:49.227 hidden=1 mini=1 song {"vid":"VBssFzSx6sI"}
+2026-12-15 14:59:49.234 hidden=1 mini=1 stall-begin {"vid":"VBssFzSx6sI","ps":3,"ad":false,"paused":false,"rs":0,"dialog":false}
+2026-12-15 14:59:49.434 hidden=1 mini=1 stall-end {"vid":"VBssFzSx6sI","ms":207,"tries":0}
+2026-12-15 14:59:49.435 hidden=1 mini=1 playing {"t":0,"dur":220.2,"vid":"VBssFzSx6sI"}
+2026-12-15 14:59:49.527 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"VBssFzSx6sI"}
+2026-12-15 14:59:52.901 hidden=1 mini=1 host render-hold off why=playing ms=4910
+2026-12-15 15:00:14.865 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"VBssFzSx6sI"}
+2026-12-15 15:00:14.866 hidden=1 mini=1 host render-hold on why=ps3
+2026-12-15 15:00:14.866 hidden=1 mini=1 waiting {"t":212.2,"dur":220.2,"vid":"VBssFzSx6sI"}
+2026-12-15 15:00:14.919 hidden=1 mini=1 stall-begin {"vid":"VBssFzSx6sI","ps":3,"ad":false,"paused":false,"rs":1,"dialog":false}
+2026-12-15 15:00:15.023 hidden=1 mini=1 stall-end {"vid":"VBssFzSx6sI","ms":106,"tries":0}
+2026-12-15 15:00:15.024 hidden=1 mini=1 playing {"t":212.2,"dur":220.2,"vid":"VBssFzSx6sI"}
+2026-12-15 15:00:15.301 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"VBssFzSx6sI"}
+2026-12-15 15:00:18.900 hidden=1 mini=1 host render-hold off why=playing ms=4034
+2026-12-15 15:00:23.220 hidden=1 mini=1 ps {"ps":0,"ad":false,"vid":"VBssFzSx6sI"}
+2026-12-15 15:00:23.221 hidden=1 mini=1 host render-hold on why=ps0
+2026-12-15 15:00:23.249 hidden=1 mini=1 pause {"t":220.2,"dur":220.2,"vid":"VBssFzSx6sI"}
+2026-12-15 15:00:23.271 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:00:23.285 hidden=1 mini=1 ps {"ps":5,"ad":false,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:00:23.342 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:00:23.391 hidden=1 mini=1 ad-start {"vid":"dQw4w9WgXcQ","ps":-1,"skippable":false}
+2026-12-15 15:00:23.508 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:00:23.514 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:00:23.843 hidden=1 mini=1 playing {"t":0,"dur":27.9,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:00:24.472 hidden=1 mini=1 song {"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:00:30.912 hidden=1 mini=1 skip-click {"vid":"dQw4w9WgXcQ","delay":1319,"n":1,"x":829,"y":474}
+2026-12-15 15:00:30.973 hidden=1 mini=1 ad-end {"vid":"dQw4w9WgXcQ","ps":-1}
+2026-12-15 15:00:30.992 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:00:30.995 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:00:31.110 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:00:31.111 hidden=1 mini=1 playing {"t":0,"dur":213.1,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:00:31.209 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:00:34.901 hidden=1 mini=1 host render-hold off why=playing ms=11679
+2026-12-15 15:04:04.252 hidden=1 mini=1 ps {"ps":0,"ad":false,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:04:04.252 hidden=1 mini=1 host render-hold on why=ps0
+2026-12-15 15:04:04.277 hidden=1 mini=1 pause {"t":213.1,"dur":213.1,"vid":"dQw4w9WgXcQ"}
+2026-12-15 15:04:04.305 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:04.323 hidden=1 mini=1 ps {"ps":5,"ad":false,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:04.367 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:04.412 hidden=1 mini=1 ad-start {"vid":"C2xel6q0yao","ps":-1,"skippable":false}
+2026-12-15 15:04:04.494 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:04.498 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:04.673 hidden=1 mini=1 playing {"t":0,"dur":6,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:04.902 hidden=1 mini=1 song {"vid":"C2xel6q0yao"}
+2026-12-15 15:04:10.829 hidden=1 mini=1 pause {"t":0,"dur":0,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:10.840 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:10.844 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:10.906 hidden=1 mini=1 stall-begin {"vid":"C2xel6q0yao","ps":-1,"ad":true,"paused":false,"rs":1,"dialog":false}
+2026-12-15 15:04:11.002 hidden=1 mini=1 stall-end {"vid":"C2xel6q0yao","ms":99,"tries":0}
+2026-12-15 15:04:11.002 hidden=1 mini=1 playing {"t":0,"dur":30.1,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:17.202 hidden=1 mini=1 skip-click {"vid":"C2xel6q0yao","delay":710,"n":1,"x":825,"y":476}
+2026-12-15 15:04:17.278 hidden=1 mini=1 ad-end {"vid":"C2xel6q0yao","ps":-1}
+2026-12-15 15:04:17.301 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:17.305 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:17.433 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:17.434 hidden=1 mini=1 playing {"t":0,"dur":291.8,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:17.441 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:20.902 hidden=1 mini=1 host render-hold off why=playing ms=16649
+2026-12-15 15:04:45.644 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:45.645 hidden=1 mini=1 host render-hold on why=ps3
+2026-12-15 15:04:45.645 hidden=1 mini=1 waiting {"t":283.8,"dur":291.8,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:45.697 hidden=1 mini=1 playing {"t":283.8,"dur":291.8,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:45.963 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:48.902 hidden=1 mini=1 host render-hold off why=playing ms=3256
+2026-12-15 15:04:53.779 hidden=1 mini=1 ps {"ps":0,"ad":false,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:53.780 hidden=1 mini=1 host render-hold on why=ps0
+2026-12-15 15:04:53.802 hidden=1 mini=1 pause {"t":291.8,"dur":291.8,"vid":"C2xel6q0yao"}
+2026-12-15 15:04:53.816 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"_b5V1wchZJU"}
+2026-12-15 15:04:53.828 hidden=1 mini=1 ps {"ps":5,"ad":false,"vid":"_b5V1wchZJU"}
+2026-12-15 15:04:53.860 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"_b5V1wchZJU"}
+2026-12-15 15:04:53.867 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"_b5V1wchZJU"}
+2026-12-15 15:04:53.919 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"_b5V1wchZJU"}
+2026-12-15 15:04:53.922 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"_b5V1wchZJU"}
+2026-12-15 15:04:54.629 hidden=1 mini=1 playing {"t":0,"dur":238,"vid":"_b5V1wchZJU"}
+2026-12-15 15:04:54.724 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"_b5V1wchZJU"}
+2026-12-15 15:04:55.014 hidden=1 mini=1 song {"vid":"_b5V1wchZJU"}
+2026-12-15 15:04:55.066 hidden=1 mini=1 host render-hold off why=playing ms=1285
+2026-12-15 15:05:20.735 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"_b5V1wchZJU"}
+2026-12-15 15:05:20.736 hidden=1 mini=1 host render-hold on why=ps3
+2026-12-15 15:05:20.737 hidden=1 mini=1 waiting {"t":230,"dur":238,"vid":"_b5V1wchZJU"}
+2026-12-15 15:05:20.938 hidden=1 mini=1 stall-begin {"vid":"_b5V1wchZJU","ps":3,"ad":false,"paused":false,"rs":1,"dialog":false}
+2026-12-15 15:05:21.242 hidden=1 mini=1 stall-end {"vid":"_b5V1wchZJU","ms":305,"tries":0}
+2026-12-15 15:05:21.242 hidden=1 mini=1 playing {"t":230,"dur":238,"vid":"_b5V1wchZJU"}
+2026-12-15 15:05:21.519 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"_b5V1wchZJU"}
+2026-12-15 15:05:24.903 hidden=1 mini=1 host render-hold off why=playing ms=4165
+2026-12-15 15:05:29.453 hidden=1 mini=1 ps {"ps":0,"ad":false,"vid":"_b5V1wchZJU"}
+2026-12-15 15:05:29.453 hidden=1 mini=1 host render-hold on why=ps0
+2026-12-15 15:05:29.475 hidden=1 mini=1 pause {"t":238,"dur":238,"vid":"_b5V1wchZJU"}
+2026-12-15 15:05:29.492 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"DqZS89jFCFg"}
+2026-12-15 15:05:29.504 hidden=1 mini=1 ps {"ps":5,"ad":false,"vid":"DqZS89jFCFg"}
+2026-12-15 15:05:29.539 hidden=1 mini=1 ps {"ps":-1,"ad":false,"vid":"DqZS89jFCFg"}
+2026-12-15 15:05:29.546 hidden=1 mini=1 ps {"ps":3,"ad":false,"vid":"DqZS89jFCFg"}
+2026-12-15 15:05:29.590 hidden=1 mini=1 emptied {"t":0,"dur":0,"vid":"DqZS89jFCFg"}
+2026-12-15 15:05:29.594 hidden=1 mini=1 waiting {"t":0,"dur":0,"vid":"DqZS89jFCFg"}
+2026-12-15 15:05:29.898 hidden=1 mini=1 playing {"t":0,"dur":263.1,"vid":"DqZS89jFCFg"}
+2026-12-15 15:05:30.003 hidden=1 mini=1 ps {"ps":1,"ad":false,"vid":"DqZS89jFCFg"}
+2026-12-15 15:05:30.751 hidden=1 mini=1 song {"vid":"DqZS89jFCFg"}
+2026-12-15 15:05:30.905 hidden=1 mini=1 host render-hold off why=playing ms=1451

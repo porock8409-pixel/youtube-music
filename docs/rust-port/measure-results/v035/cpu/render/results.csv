@@ -1,0 +1,4 @@
+﻿"label","run","seconds","procs","cpu_pct","private_mb","ws_mb","private_ws_mb","at"
+"lite-d-hidden-render-hold","1","60","10","1.2","874.3","883","422.7","2026-12-15T16:08:06"
+"lite-d-hidden-render-hold","2","61","10","0.95","874.7","887.5","424.5","2026-12-15T16:09:07"
+"lite-d-hidden-render-hold","3","60.8","10","0.93","870.2","894.6","429.7","2026-12-15T16:10:08"

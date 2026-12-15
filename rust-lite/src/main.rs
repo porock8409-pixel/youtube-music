@@ -48,6 +48,8 @@ enum UserEvent {
 #[derive(Clone, Copy)]
 enum Later {
     Unstick,
+    /// 그리기 유지가 이 번호로 시작된 채 10분 넘으면 끈다 (render_hold_seq)
+    RenderCap(u64),
     HideAfterStart,
     HideMini,
     ClosePopup,
@@ -64,6 +66,7 @@ enum Action {
     StopQueue,
     AudioOnly,
     AutoSkip,
+    OpenDiagFolder,
     ShowWindow,
     Quit,
     // 미니 플레이어·가사
@@ -108,6 +111,15 @@ struct App {
     force_play_on_load: bool,
     start_in_tray: bool,
     low_memory_when_hidden: bool,
+    /// 0.3.5: 창을 숨긴 채 페이지 그리기를 켜 둔 이유 — 페이지가 광고·곡 넘김 중이라고 알린 때(render_hold, 시작 시각)와
+    /// 0.2.x부터 있는 3초 그리기(burst_until). 둘 중 하나라도 있으면 숨긴 창에서도 컨트롤러 IsVisible=true
+    render_hold: Option<std::time::Instant>,
+    render_hold_seq: u64,
+    burst_until: std::time::Instant,
+    /// 숨긴 창에서 지금 IsVisible=true로 그리는 중인가
+    rendering_hidden: bool,
+    /// 시험용 YTLITE_NO_RENDER_HOLD: 숨긴 상태 그리기(유지·3초)를 모두 끔 — 0.3.4 이전 멈춤을 재현해 보기 위함
+    no_render: bool,
     smtc: Option<smtc::Smtc>,
     /// 재생 복원용 마지막 위치 (videoId, 초)
     last_pos: (String, f64),
@@ -263,10 +275,41 @@ impl App {
             let _ = self.webview.set_memory_usage_level(MemoryUsageLevel::Low);
         }
         self.hidden = true;
+        self.rendering_hidden = false;
         self.diag("host hide");
+        self.sync_render();
         if self.auto_show_mini() && !self.current.title.is_empty() {
             self.show_mini(target);
         }
+    }
+
+    /// 숨긴 창의 WebView 그리기를 켜고 끈다(컨트롤러 IsVisible). 창(HWND)은 숨긴 채 그대로라 사용자에게는 아무것도 안 보인다.
+    /// 켜는 때: 페이지의 그리기 유지 요청(광고·곡 넘김 중) 또는 3초 그리기. 창이 보이는 동안은 손대지 않는다
+    fn sync_render(&mut self) {
+        if !(self.hidden || self.minimized) {
+            return;
+        }
+        let on = !self.no_render && (self.render_hold.is_some() || std::time::Instant::now() < self.burst_until);
+        if on != self.rendering_hidden {
+            self.rendering_hidden = on;
+            unsafe {
+                let _ = self.webview.controller().SetIsVisible(on);
+            }
+        }
+    }
+
+    fn set_render_hold(&mut self, on: bool, why: &str) {
+        if on && self.render_hold.is_none() {
+            self.render_hold = Some(std::time::Instant::now());
+            self.render_hold_seq += 1;
+            later(&self.proxy, 600_000, Later::RenderCap(self.render_hold_seq));
+            self.diag(&format!("host render-hold on why={why}"));
+        } else if !on {
+            if let Some(t0) = self.render_hold.take() {
+                self.diag(&format!("host render-hold off why={why} ms={}", t0.elapsed().as_millis()));
+            }
+        }
+        self.sync_render();
     }
 
     fn show_window(&mut self) {
@@ -277,6 +320,7 @@ impl App {
         self.window.set_focus();
         self.hidden = false;
         self.minimized = false;
+        self.rendering_hidden = false;
         self.diag("host show");
         // 기존판: 메인 창을 다시 열면 미니 플레이어를 숨긴다
         if self.auto_show_mini() && self.mini.is_some() {
@@ -292,6 +336,9 @@ impl App {
         }
         u.push_str(if u.contains('?') { "&autoplay=1" } else { "?autoplay=1" });
         self.force_play_on_load = true;
+        // 0.3.5: 숨긴 채 새 페이지를 열면(커스텀 큐 다음 곡 등) 한 번도 보인 적 없는 페이지라 Chromium이 미디어 로드·그리기를 미룬다
+        // → 새 페이지가 스스로 그리기 유지를 넘겨받을 때까지(첫 점검에서 on/off를 보냄) 호스트가 먼저 그리기를 켠다
+        self.set_render_hold(true, "nav");
         let _ = self.webview.load_url(&u);
     }
 
@@ -1090,10 +1137,15 @@ impl App {
             Some("stuck") if self.hidden || self.minimized => {
                 self.diag(&format!("host render-3s why={}", msg["why"].as_str().unwrap_or("ended")));
                 // 숨긴 페이지가 곡 끝에서 다음 곡으로 못 넘어감 → 3초만 렌더링을 켠다 (기존판 holdYoutubeRendering)
-                unsafe {
-                    let _ = self.webview.controller().SetIsVisible(true);
-                }
-                later(&self.proxy, 3000, Later::Unstick);
+                self.burst_until = std::time::Instant::now() + Duration::from_millis(3000);
+                self.sync_render();
+                later(&self.proxy, 3050, Later::Unstick);
+            }
+            Some("render") => {
+                // 0.3.5: 페이지가 광고 중이거나 재생하려는데 안 흐르는 중(곡 끝·광고 끝·곡 넘김)이라고 알림 → 끝날 때까지 그리기 유지.
+                // 숨긴 WebView는 requestAnimationFrame·IntersectionObserver·video 프레임 콜백이 멈추는데(측정: docs/rust-port/14),
+                // 로그인 계정 광고는 이것들이 돌아야 시작·끝난다(창을 열면 바로 흐름 — 주인 제보)
+                self.set_render_hold(msg["on"].as_bool().unwrap_or(false), msg["why"].as_str().unwrap_or(""));
             }
             _ => {}
         }
@@ -1118,11 +1170,15 @@ impl App {
         match a {
             Action::PlayPause => self.cmd("playPause", Value::Null),
             Action::Next => {
+                // 0.3.5: 곡을 바꾸는 모든 길(트레이·미니·미디어 키·미리보기 단추)에서 먼저 그리기를 켠다 — 광고 여부와 무관.
+                // 페이지는 다음/이전 명령을 받으면 자기 상태를 비우고 다음 점검에서 on/off를 다시 보낸다(inject.js renderOn=null)
+                self.set_render_hold(true, "next");
                 if !self.queue_step(1) {
                     self.cmd("next", Value::Null)
                 }
             }
             Action::Prev => {
+                self.set_render_hold(true, "prev");
                 if !self.queue_step(-1) {
                     self.prev_from_history()
                 }
@@ -1158,6 +1214,16 @@ impl App {
                 self.cmd("autoSkip", Value::Bool(on));
                 self.diag(&format!("host auto-skip={on}"));
                 self.rebuild_menu();
+            }
+            Action::OpenDiagFolder => {
+                // diag.log(재생 진단 기록)가 있는 data 폴더를 탐색기로 연다 — 문제 신고 때 diag.log·diag.old.log를 보내기 쉽게
+                use windows::Win32::UI::Shell::ShellExecuteW;
+                use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+                use windows::core::{HSTRING, PCWSTR, w};
+                let dir = HSTRING::from(self.store.dir().as_os_str());
+                unsafe {
+                    ShellExecuteW(None, w!("open"), &dir, PCWSTR::null(), PCWSTR::null(), SW_SHOWNORMAL);
+                }
             }
             Action::ShowWindow => self.show_window(),
             Action::Quit => {
@@ -1336,6 +1402,7 @@ impl App {
             actions.insert(item.id().clone(), a);
             item
         };
+        let _ = menu.append(&add(MenuItem::new("진단 로그 폴더 열기", true, None), Action::OpenDiagFolder));
         let _ = menu.append(&add(MenuItem::new("창 열기", true, None), Action::ShowWindow));
         let _ = menu.append(&PredefinedMenuItem::separator());
         let _ = menu.append(&add(MenuItem::new("종료", true, None), Action::Quit));
@@ -1536,6 +1603,11 @@ fn main() {
         force_play_on_load: false,
         start_in_tray,
         low_memory_when_hidden: std::env::var_os("YTLITE_NO_LOWMEM").is_none(),
+        render_hold: None,
+        render_hold_seq: 0,
+        burst_until: std::time::Instant::now(),
+        rendering_hidden: false,
+        no_render: std::env::var_os("YTLITE_NO_RENDER_HOLD").is_some(),
         smtc: None,
         last_pos: (String::new(), 0.0),
         last_pos_saved: std::time::Instant::now(),
@@ -1597,9 +1669,12 @@ fn main() {
                         app.hide_to_tray(target);
                     } else {
                         let _ = app.webview.set_visible(false);
+                        app.rendering_hidden = false;
+                        app.sync_render();
                     }
                 } else if !min && app.minimized && !app.hidden {
                     app.minimized = false;
+                    app.rendering_hidden = false;
                     let _ = app.webview.set_visible(true);
                 }
             }
@@ -1644,11 +1719,12 @@ fn main() {
                 }
             }
             Event::UserEvent(UserEvent::Later(l)) => match l {
-                Later::Unstick => {
-                    if app.hidden || app.minimized {
-                        unsafe {
-                            let _ = app.webview.controller().SetIsVisible(false);
-                        }
+                Later::Unstick => app.sync_render(),
+                Later::RenderCap(seq) => {
+                    if seq == app.render_hold_seq && app.render_hold.is_some() {
+                        app.render_hold = None;
+                        app.diag("host render-hold cap=600s");
+                        app.sync_render();
                     }
                 }
                 Later::HideAfterStart => app.hide_to_tray(target),

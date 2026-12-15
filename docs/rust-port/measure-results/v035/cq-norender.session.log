@@ -1,0 +1,7 @@
+22090350 "YouTube Music Lite" -> minimize
+mini wait 1
+play: 1
+5835184 "YouTube Music Lite 미니 플레이어" visible=True iconic=False
+22090350 "YouTube Music Lite" visible=False iconic=True
+47976812 "MSCTFIME UI" visible=False iconic=False
+26807766 "Default IME" visible=False iconic=False

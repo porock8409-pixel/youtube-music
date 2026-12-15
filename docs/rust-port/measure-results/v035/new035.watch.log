@@ -1,0 +1,8 @@
+    0.0 {"ad":true,"ps":-1,"paused":false,"t":2,"dur":15,"vid":"dQw4w9WgXcQ","skip":false,"vis":"visible","warn":false}
+    5.0 {"ad":false,"ps":1,"paused":false,"t":0.6,"dur":213.1,"vid":"dQw4w9WgXcQ","skip":false,"vis":"visible","warn":false}
+Warning: Detected unsettled top-level await at file:///C:/Users/FURSYS/orca/workspaces/youtube-music/rust-webview2-prototype/scripts/measure/songend-watch.mjs:26
+  const s = await ev(EXPR) || {}
+            ^
+
+
+

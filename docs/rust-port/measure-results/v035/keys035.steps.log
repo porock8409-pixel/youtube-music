@@ -1,0 +1,33 @@
+18681948 "YouTube Music Lite" -> minimize
+16:10:50 minimized; waiting for song (ads play through)
+16:10:50 song playing: {"ad":false,"ps":1,"paused":false,"t":5.3,"vid":"dQw4w9WgXcQ"}
+16:10:55 STEP1 script pause (not user)
+16:10:57   +2s {"ad":false,"ps":2,"paused":true,"t":10.7,"vid":"dQw4w9WgXcQ"}
+16:11:00   +4s {"ad":false,"ps":2,"paused":true,"t":10.7,"vid":"dQw4w9WgXcQ"}
+16:11:02   +6s {"ad":false,"ps":1,"paused":false,"t":11.3,"vid":"dQw4w9WgXcQ"}
+16:11:04   +8s {"ad":false,"ps":1,"paused":false,"t":13.6,"vid":"dQw4w9WgXcQ"}
+16:11:06   +10s {"ad":false,"ps":1,"paused":false,"t":15.8,"vid":"dQw4w9WgXcQ"}
+16:11:09   +12s {"ad":false,"ps":1,"paused":false,"t":18,"vid":"dQw4w9WgXcQ"}
+16:11:11   +14s {"ad":false,"ps":1,"paused":false,"t":20.2,"vid":"dQw4w9WgXcQ"}
+16:11:11 STEP2 media key playpause (user pause)
+16:11:16   +5s {"ad":false,"ps":2,"paused":true,"t":20.8,"vid":"dQw4w9WgXcQ"}
+16:11:22   +10s {"ad":false,"ps":2,"paused":true,"t":20.8,"vid":"dQw4w9WgXcQ"}
+16:11:27   +15s {"ad":false,"ps":2,"paused":true,"t":20.8,"vid":"dQw4w9WgXcQ"}
+16:11:32   +20s {"ad":false,"ps":2,"paused":true,"t":20.8,"vid":"dQw4w9WgXcQ"}
+16:11:32 STEP3 media key playpause (resume)
+16:11:37   {"ad":false,"ps":1,"paused":false,"t":24.7,"vid":"dQw4w9WgXcQ"}
+16:11:37 STEP4 media key next
+16:11:43   +5s {"ad":false,"ps":1,"paused":false,"t":2.2,"vid":"C2xel6q0yao"}
+16:11:48   +10s {"ad":false,"ps":1,"paused":false,"t":7.5,"vid":"C2xel6q0yao"}
+16:11:53   +15s {"ad":false,"ps":1,"paused":false,"t":12.7,"vid":"C2xel6q0yao"}
+16:11:58   +20s {"ad":false,"ps":1,"paused":false,"t":17.9,"vid":"C2xel6q0yao"}
+16:12:03   +25s {"ad":false,"ps":1,"paused":false,"t":23.1,"vid":"C2xel6q0yao"}
+16:12:09   +30s {"ad":false,"ps":1,"paused":false,"t":28.3,"vid":"C2xel6q0yao"}
+16:12:09 STEP5 media key prev
+16:12:14   +5s {"ad":false,"ps":1,"paused":false,"t":4,"vid":"dQw4w9WgXcQ"}
+16:12:20   +10s {"ad":false,"ps":1,"paused":false,"t":9.2,"vid":"dQw4w9WgXcQ"}
+16:12:25   +15s {"ad":false,"ps":1,"paused":false,"t":14.4,"vid":"dQw4w9WgXcQ"}
+16:12:30   +20s {"ad":false,"ps":1,"paused":false,"t":19.6,"vid":"dQw4w9WgXcQ"}
+16:12:35   +25s {"ad":false,"ps":1,"paused":false,"t":24.8,"vid":"dQw4w9WgXcQ"}
+16:12:40   +30s {"ad":false,"ps":1,"paused":false,"t":30.1,"vid":"dQw4w9WgXcQ"}
+16:12:41 STEP6 warning check {"enforce":false,"text":false}

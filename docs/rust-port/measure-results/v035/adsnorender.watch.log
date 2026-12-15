@@ -1,0 +1,9 @@
+    0.0 {"ad":false,"ps":1,"paused":false,"t":12.2,"dur":213.1,"vid":"dQw4w9WgXcQ","skip":false,"vis":"visible","warn":false}
+   15.1 SEEK-END #1 dQw4w9WgXcQ dur=213.1
+   25.1 {"ad":true,"ps":1,"paused":false,"t":1.6,"dur":60.1,"vid":"dQw4w9WgXcQ","skip":false,"vis":"visible","warn":false}
+   30.1 {"ad":true,"ps":1,"paused":false,"t":6.6,"dur":60.1,"vid":"dQw4w9WgXcQ","skip":true,"vis":"visible","warn":false}
+   35.1 {"ad":false,"ps":1,"paused":false,"t":1.6,"dur":291.8,"vid":"C2xel6q0yao","skip":false,"vis":"visible","warn":false}
+   60.2 SEEK-END #2 C2xel6q0yao dur=291.8
+   70.2 {"ad":false,"ps":0,"paused":true,"t":291.8,"dur":291.8,"vid":"C2xel6q0yao","skip":false,"vis":"visible","warn":false}
+   95.2 STALL {"ad":false,"ps":0,"paused":true,"t":291.8,"dur":291.8,"vid":"C2xel6q0yao","skip":false,"vis":"visible","warn":false}
+  601.3 DONE songEnds=2

@@ -1,0 +1,9 @@
+2026-12-15 14:44:17.060 hidden=0 mini=0 host start v0.3.5 auto-skip=true
+2026-12-15 14:44:21.950 hidden=1 mini=0 song {"vid":"dQw4w9WgXcQ"}
+2026-12-15 14:44:21.960 hidden=1 mini=0 ad-start {"vid":"dQw4w9WgXcQ","ps":-1,"skippable":false}
+2026-12-15 14:44:26.134 hidden=1 mini=0 skip-click {"vid":"dQw4w9WgXcQ","delay":776,"n":1,"x":817,"y":468}
+2026-12-15 14:44:26.188 hidden=1 mini=0 ad-end {"vid":"dQw4w9WgXcQ","ps":-1}
+2026-12-15 14:44:26.261 hidden=1 mini=0 emptied {"t":0,"dur":0,"vid":"dQw4w9WgXcQ"}
+2026-12-15 14:44:26.264 hidden=1 mini=0 waiting {"t":0,"dur":0,"vid":"dQw4w9WgXcQ"}
+2026-12-15 14:44:26.397 hidden=1 mini=0 ps {"ps":1,"ad":false,"vid":"dQw4w9WgXcQ"}
+2026-12-15 14:44:26.402 hidden=1 mini=0 playing {"t":0,"dur":213.1,"vid":"dQw4w9WgXcQ"}

@@ -110,7 +110,8 @@
         if (!customQueueActive && location.href === url && v.paused) post({ t: 'stuck' })
       }, 3000)
     })
-    if (!v.paused) post({ t: 'state', playing: true })
+    // 0.3.5: 붙기 전에 이미 재생 중이면(시작 광고 등 — play 이벤트를 놓침) 재생 의도로 본다
+    if (!v.paused) { wantPlay = true; post({ t: 'state', playing: true }) }
   }
 
   // ─── 커스텀 큐: 곡 끝 판정 ───
@@ -210,6 +211,7 @@
     watchPlayer()
     if (adOn) checkSkip()
     checkStall()
+    syncRender(true)
   }
 
 
@@ -236,6 +238,7 @@
     lastPs = st
     const now = Date.now(); if (now - stateLog.t0 > 60000) { stateLog = { t0: now, n: 0 } }
     if (++stateLog.n <= 30) diag('ps', { ps: st, ad: adOn, vid: getVideoId() })
+    syncRender(false)
     if (st === 1 || st === 3) { if (stall.since && st === 1) diag('stall-end', { vid: getVideoId(), ms: now - stall.first, tries: stall.tries }); if (st === 1) { stall.since = 0; stall.tries = 0 } }
   }
   function onAdChange(p) {
@@ -244,6 +247,7 @@
     adOn = ad
     skip = { at: 0, clicks: 0, pending: false }
     diag(ad ? 'ad-start' : 'ad-end', { vid: getVideoId(), ps: psOf(p), skippable: ad ? !!skipButton() : undefined })
+    syncRender(false)
     if (ad) checkSkip()
   }
 
@@ -332,6 +336,29 @@
     diag('stall-recover', { vid, ps, ad: adOn, try: stall.tries, how })
   }
 
+  // 0.3.5 그리기 유지: 창을 숨기면 WebView가 그리기를 멈춰 requestAnimationFrame·IntersectionObserver·video 프레임 콜백이 안 돈다.
+  // 로그인 계정 광고는 숨긴 동안 시작도, 끝난 뒤 본곡·다음 곡으로 넘어가기도 못 했고 창을 잠깐 열면 바로 흘렀다(주인 제보).
+  // 그래서 광고 중이거나, 재생하려는데 본곡이 흐르지 않는 동안(곡 끝·광고 로드·광고 끝·곡 넘김)은 호스트에 그리기 유지를 요청한다
+  // (호스트는 창은 숨긴 채 WebView만 그리게 함 — 사용자에게 안 보임). 본곡이 2번 연속 점검(약 2~4초)에서 흐르면 끈다.
+  // 끄기는 2초 점검에서만, 켜기는 광고·플레이어 상태가 바뀌는 즉시. 사용자가 멈췄거나(wantPlay=false) 멈춤 복구를 포기했으면 켜지 않는다.
+  let renderOn = null, renderOffSeen = 0, renderLastT = -1
+  function syncRender(fromTick) {
+    const p = player()
+    const ps = psOf(p)
+    const v = document.querySelector('#movie_player video') || document.querySelector('video')
+    const t = v ? v.currentTime : -1
+    const flowing = !adOn && ps === 1 && !!v && !v.paused && (!fromTick || t !== renderLastT)
+    if (fromTick) renderLastT = t
+    const want = wantPlay && stall.tries !== 99 && !flowing
+    if (want) {
+      renderOffSeen = 0
+      if (renderOn !== true) { renderOn = true; post({ t: 'render', on: true, why: adOn ? 'ad' : `ps${ps}` }) }
+      return
+    }
+    if (renderOn === false || !fromTick) return
+    if (renderOn === null || ++renderOffSeen >= 2) { renderOn = false; post({ t: 'render', on: false, why: wantPlay ? 'playing' : 'paused' }) }
+  }
+
   // Visibility 위장: Electron 판과 같이 load 이후에만 (document-start에서 하면 숨긴 상태로 다음 곡에 못 넘어감 — 기존판 실측)
   function spoofVisible() {
     try {
@@ -368,11 +395,11 @@
         case 'pause': wantPlay = false; if (v && !v.paused) v.pause(); break
         case 'autoSkip': autoSkip = !!arg; if (autoSkip) checkSkip(); break
         case 'next':
-          wantPlay = true
+          wantPlay = true; renderOn = null // 호스트가 그리기를 켜 둠 → 다음 점검에서 다시 알림
           if (!clickFirst(['.ytp-next-button', 'button[aria-label="Next"]', 'button[aria-label="다음"]']) && v && v.duration) v.currentTime = v.duration
           break
         case 'prev':
-          wantPlay = true
+          wantPlay = true; renderOn = null
           if (!clickFirst(['.ytp-prev-button', 'button[aria-label="Previous"]', 'button[aria-label="이전"]']) && v) v.currentTime = 0
           break
         case 'volume': if (v) { v.volume = arg / 100; if (arg > 0) v.muted = false } break

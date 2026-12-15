@@ -16,7 +16,7 @@ say() { echo "$(date +%T) $*" | tee -a "$LOG"; }
  YTLITE_DEBUG_PORT=$PORT YTLITE_START_URL="https://www.youtube.com/watch?v=$VID" \
  "${EXE:-$ROOT/rust-lite/target/release/ytmusic-lite.exe}" > "$OUT/$TAG.app.log" 2>&1 &)
 for i in $(seq 1 30); do curl -s "http://127.0.0.1:$PORT/json/list" | grep -q youtube && break; sleep 1; done
-sleep 4
+sleep ${HIDE_AFTER:-4}
 $PS "$ROOT/scripts/measure/win.ps1" -ProcName ytmusic-lite -Title "YouTube Music Lite" -Action minimize >> "$LOG"
 say "minimized; waiting for song (ads play through)"
 for i in $(seq 1 60); do s=$(st); echo "$s" | grep -q '"ad":false,"ps":1' && break; sleep 5; done
