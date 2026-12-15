@@ -13,8 +13,8 @@
     }
 
     .popup {
-      width: 360px;
-      height: 320px;
+      width: 100vw;
+      height: 100vh;
       background: rgba(18, 18, 18, 0.92);
       backdrop-filter: blur(28px);
       -webkit-backdrop-filter: blur(28px);
@@ -26,6 +26,17 @@
       overflow: hidden;
       cursor: default;
     }
+
+
+    /* ─── 0.3.8: 막대에 붙은 팝업 — 막대와 같은 너비, 막대에 닿는 쪽 모서리를 막대와 같게, 그림자 없음 ─── */
+    .popup.attached { box-shadow: none; --r: 8px; background: rgba(18, 18, 18, 0.97); }
+    .popup.attached.side-bottom { border-radius: 10px 10px var(--r) var(--r); }
+    .popup.attached.side-top { border-radius: var(--r) var(--r) 10px 10px; }
+    /* 작업 표시줄에 겹친 막대(작업 표시줄 + 흰색 5%, 테두리 흰색 6%)와 같은 색 */
+    .popup.attached.overlay { background: rgba(44, 44, 46, 0.97); border-color: rgba(255,255,255,0.06); }
+    .resize-grip { position: fixed; left: 12px; right: 12px; height: 5px; z-index: 50; cursor: ns-resize; display: none; }
+    .popup.attached.side-bottom .resize-grip { display: block; top: 0; }
+    .popup.attached.side-top .resize-grip { display: block; bottom: 0; }
 
     /* ─── 탭 바 (아이콘) ─── */
     .tab-bar {
@@ -763,6 +774,7 @@
 </head>
 <body>
   <div class="popup">
+    <div class="resize-grip" id="resize-grip" title="끌어서 높이 바꾸기"></div>
     <div class="tab-bar">
       <button class="tab-btn active" data-tab="lyrics" title="가사">
         <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55C7.79 13 6 14.79 6 17s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
@@ -1053,6 +1065,41 @@
     })
 
     // main에서 탭 전환 요청
+
+    // 0.3.8: 막대에 붙은 모양 — side: 막대에 닿는 팝업 쪽 변(bottom = 막대 위에 놓임), radius: 막대 모서리
+    window.electronAPI.onPopupAttach((a) => {
+      const on = a && (a.side === 'bottom' || a.side === 'top')
+      popup.classList.toggle('attached', !!on)
+      popup.classList.toggle('side-bottom', !!on && a.side === 'bottom')
+      popup.classList.toggle('side-top', !!on && a.side === 'top')
+      popup.classList.toggle('overlay', !!on && !!a.overlay)
+      if (on) popup.style.setProperty('--r', `${Number(a.radius) || 8}px`)
+    })
+    // 막대 반대쪽 가장자리를 끌어 높이 바꾸기 (화면 좌표 screenY 기준이라 창이 움직여도 어긋나지 않음)
+    {
+      const grip = document.getElementById('resize-grip')
+      let drag = null, raf = 0, want = 0
+      grip.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return
+        drag = { y: e.screenY, h: window.innerHeight, up: popup.classList.contains('side-bottom') }
+        grip.setPointerCapture(e.pointerId)
+        e.preventDefault()
+      })
+      grip.addEventListener('pointermove', (e) => {
+        if (!drag) return
+        const d = e.screenY - drag.y
+        want = Math.round(drag.h + (drag.up ? -d : d))
+        if (!raf) raf = requestAnimationFrame(() => { raf = 0; window.electronAPI.resizePopup(want) })
+      })
+      const end = () => {
+        if (!drag) return
+        drag = null
+        if (raf) { cancelAnimationFrame(raf); raf = 0; window.electronAPI.resizePopup(want) }
+        window.electronAPI.resizePopupEnd()
+      }
+      grip.addEventListener('pointerup', end)
+      grip.addEventListener('pointercancel', end)
+    }
     window.electronAPI.onPopupTab((tab) => switchTab(tab))
 
     // ─── 가사 ────────────────────────────────────
@@ -1357,7 +1404,7 @@
       if (menuOpen) {
         const rect = moreBtn.getBoundingClientRect()
         plMenu.style.top = `${rect.bottom + 2}px`
-        plMenu.style.right = `${360 - rect.right}px`
+        plMenu.style.right = `${window.innerWidth - rect.right}px`
         plMenu.style.left = 'auto'
         plMenu.innerHTML = `
           <div class="pl-menu-item" data-action="rename">이름 변경</div>
@@ -1710,6 +1757,8 @@
       if (e.target.closest('.queue-item')) return
       if (e.target.closest('.pl-dropdown-item')) return
       if (e.target.closest('.pl-menu-item')) return
+      // 0.3.8: 막대에 붙어 있으면 막대를 따라가므로 따로 끌지 않는다
+      if (popup.classList.contains('attached') || e.target.closest('.resize-grip')) return
       dragging = true
       dragStart = { x: e.screenX, y: e.screenY }
     })

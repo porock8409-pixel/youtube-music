@@ -48,6 +48,8 @@
     requestMedia: () => send('popup:request-media'),
     openPopup: (tab) => send('popup:open', tab),
     snapCheck: () => send('mini:snap-check'),
+    resizePopup: (h) => send('popup:resize', h),
+    resizePopupEnd: () => send('popup:resize-end'),
     resetPosition: () => send('mini:reset-position'),
     getLyricsCandidates: () => Promise.resolve([]),
     selectLyricsCandidate: () => {},
@@ -97,6 +99,8 @@
     onMuteChanged: on('media:mute-changed'),
     onVolumeChanged: on('media:volume-changed'),
     onPopupTab: on('popup:tab'),
+    // 0.3.8: 막대에 붙은 모양(side/radius/overlay)과 높이 끌기
+    onPopupAttach: on('popup:attach'),
     onFavoriteState: on('favorite:state'),
     onFavoriteList: on('favorite:list'),
     onSyncOffset: on('lyrics:sync-offset'),

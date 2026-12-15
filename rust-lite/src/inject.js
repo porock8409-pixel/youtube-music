@@ -369,6 +369,8 @@
   window.addEventListener('load', spoofVisible)
 
   function start() {
+    // 0.3.8: 로그인 여부(YouTube 페이지 설정 ytcfg의 LOGGED_IN) — 호스트가 미니 모드로 시작했을 때 로그인 창이 필요한지 본다
+    try { const c = window.ytcfg; post({ t: 'login', in: !!(c && c.get && c.get('LOGGED_IN')) }) } catch (_) {}
     setInterval(tick, 2000)
     const onLoc = () => { autoplayChecked = false; setTimeout(tick, 300) }
     // 0.3.2: history.pushState/replaceState 덮어쓰기 대신 YouTube가 내는 이동 완료 이벤트를 듣는다(페이지 API를 건드리지 않음)

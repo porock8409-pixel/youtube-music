@@ -56,6 +56,8 @@ enum Later {
     ClosePopup,
     /// 막대 창이 우리 모르게 없어진 뒤(작업 표시줄 안에 있을 때 explorer 재시작) 다시 만들기
     RecreateMini,
+    /// 0.3.8: 미니 모드로 시작한 뒤 페이지가 로그인 여부를 알려 오지 않으면(네트워크 오류 등) 창을 띄운다
+    LoginTimeout,
 }
 
 #[derive(Clone, Debug)]
@@ -80,6 +82,7 @@ enum Action {
     MiniDock,
     MiniOpacity(f64),
     Marquee,
+    StartMini,
     OpenPopup,
     CopyLink,
     CopyTitle,
@@ -113,6 +116,8 @@ struct App {
     minimized: bool,
     force_play_on_load: bool,
     start_in_tray: bool,
+    /// 0.3.8: 창 없이(막대 + 트레이만) 시작했고 페이지의 로그인 여부 보고를 기다리는 중
+    login_wait: bool,
     low_memory_when_hidden: bool,
     /// 0.3.5: 창을 숨긴 채 페이지 그리기를 켜 둔 이유 — 페이지가 광고·곡 넘김 중이라고 알린 때(render_hold, 시작 시각)와
     /// 0.2.x부터 있는 3초 그리기(burst_until). 둘 중 하나라도 있으면 숨긴 창에서도 컨트롤러 IsVisible=true
@@ -231,6 +236,10 @@ impl App {
     fn auto_show_mini(&self) -> bool {
         self.mini_cfg("autoShow").as_bool() != Some(false)
     }
+    /// 0.3.8: 시작할 때 미니 모드(창 없이 막대 + 트레이) — `miniPlayer.startMini`, 기본 켬
+    fn start_mini_on(&self) -> bool {
+        self.mini_cfg("startMini").as_bool() != Some(false)
+    }
     /// 0.3.3: 기본은 얇은 막대(slim). 기존판 `mode` 키(기존판에서 복사돼 와 대개 "expanded")는 보지 않고
     /// 새 키 `liteMode`("slim" | "expanded")에 마지막 선택을 기억한다
     fn mini_expanded(&self) -> bool {
@@ -300,6 +309,24 @@ impl App {
         if self.auto_show_mini() && !self.current.title.is_empty() {
             self.show_mini(target);
         }
+    }
+
+    /// 0.3.8: 창을 한 번도 띄우지 않고 미니 모드로 시작 — 숨긴 상태(hide_to_tray와 같은 상태값) + 막대.
+    /// 한 번도 보인 적 없는 페이지는 Chromium이 미디어 로드·그리기를 미루므로(0.3.5 navigate와 같은 이유) 호스트가 먼저 그리기를 켜 두고,
+    /// 페이지가 첫 점검에서 on/off를 보내면 넘겨받는다. 로그인하지 않은 페이지면(`t:"login"`) 창을 띄운다
+    fn start_hidden_mini(&mut self, target: &EventLoopWindowTarget<UserEvent>) {
+        let _ = self.webview.set_visible(false);
+        if self.low_memory_when_hidden {
+            let _ = self.webview.set_memory_usage_level(MemoryUsageLevel::Low);
+        }
+        self.hidden = true;
+        self.rendering_hidden = false;
+        self.login_wait = true;
+        self.diag("host start-mini (hidden)");
+        self.set_render_hold(true, "start");
+        self.show_mini(target);
+        self.rebuild_menu();
+        later(&self.proxy, 30_000, Later::LoginTimeout);
     }
 
     /// 숨긴 창의 WebView 그리기를 켜고 끈다(컨트롤러 IsVisible). 창(HWND)은 숨긴 채 그대로라 사용자에게는 아무것도 안 보인다.
@@ -558,25 +585,39 @@ impl App {
     }
 
     // ─── 가사 팝업 ───
-    fn popup_pos(&self, size_px: (i32, i32), scale: f64) -> (i32, i32) {
+    /// 가사 팝업 높이(DIP) — 사용자가 가장자리를 끌어 바꾼 값(`miniPlayer.popupHeight`), 없으면 360
+    fn popup_height_dip(&self) -> f64 {
+        self.mini_cfg("popupHeight").as_f64().unwrap_or(ui::POPUP_H).max(ui::POPUP_MIN_H)
+    }
+
+    /// 0.3.8: 가사 팝업 자리(물리 x, y, w, h)와 붙는 모양. 막대(미니)가 있으면 막대와 같은 너비·같은 왼쪽 변으로 바로 위(자리가 없으면 아래)에 붙인다.
+    /// 작업 표시줄에 겹친 막대면 팝업 아래 변 = 작업 표시줄 위 변. 띄운 막대·확장 모드면 막대 변에 바로 붙인다.
+    /// 반환 json: { side: "bottom"|"top"(막대에 닿는 팝업 쪽 변), radius: 막대 모서리(CSS px), overlay }
+    fn popup_layout(&self, scale_hint: f64) -> ((i32, i32, i32, i32), Value) {
+        let h_dip = self.popup_height_dip();
         let Some(m) = &self.mini else {
-            return ui::corner_pos(ui::work_area(None), size_px, &self.mini_corner(), scale);
+            let sz = ((ui::POPUP.0 * scale_hint).round() as i32, (h_dip * scale_hint).round() as i32);
+            let (x, y) = ui::corner_pos(ui::work_area(None), sz, &self.mini_corner(), scale_hint);
+            return ((x, y, sz.0, sz.1), json!({ "side": "none" }));
         };
         let (mx, my) = m.pos();
-        let (_, mh) = m.size_px();
-        let (ax, ay, aw, _) = ui::work_area(Some(m.hwnd()));
-        let gap = (4.0 * scale).round() as i32;
-        // 미니(막대)와 오른쪽 변을 맞추고 화면 안으로 자른다 (0.3.3: 막대가 팝업보다 좁고 오른쪽 끝에 붙어 있어서)
-        let (mw, _) = m.size_px();
-        let x = (mx + mw - size_px.0).clamp(ax, (ax + aw - size_px.0).max(ax));
-        // 위에 공간이 없으면 아래로 (기존판 getLyricsPopupPosition)
-        if my - ay < size_px.1 + gap { (x, my + mh + gap) } else { (x, my - size_px.1 - gap) }
+        let (mw, mh) = m.size_px();
+        let bar = (mx, my, mw, mh);
+        let tb = ui::taskbar();
+        let (area, above_y, below_y, scale) = match tb {
+            Some(t) if self.mini_overlay => (t.work, t.rect.1, t.rect.3, t.scale),
+            _ => (ui::work_area(Some(m.hwnd())), my, my + mh, m.scale()),
+        };
+        let (r, above) = ui::popup_rect(bar, area, above_y, below_y, (h_dip * scale).round() as i32);
+        let radius = if self.mini_overlay { 6 } else if self.mini_expanded() { 16 } else { 8 };
+        (r, json!({ "side": if above { "bottom" } else { "top" }, "radius": radius, "overlay": self.mini_overlay }))
     }
 
     fn reposition_popup(&self) {
         if let Some(p) = &self.popup {
-            let (x, y) = self.popup_pos(p.size_px(), p.scale());
-            p.set_pos(x, y);
+            let (r, attach) = self.popup_layout(p.scale());
+            p.set_rect(r);
+            p.emit("popup:attach", &attach);
         }
     }
 
@@ -584,6 +625,8 @@ impl App {
         self.popup_tab = tab.to_string();
         if let Some(p) = &self.popup {
             p.window.set_visible(true);
+            self.reposition_popup();
+            let Some(p) = &self.popup else { return };
             p.emit("popup:tab", &json!(tab));
             if tab == "history" {
                 p.emit("mini:history", &json!(self.store.history.iter().take(20).collect::<Vec<_>>()));
@@ -595,8 +638,9 @@ impl App {
             return;
         }
         let Some(p) = ui::build(target, &mut self.ctx, Kind::Popup, ui::POPUP, &self.browser_args, self.proxy.clone(), UserEvent::UiIpc) else { return };
-        let (x, y) = self.popup_pos(p.size_px(), p.scale());
-        p.set_pos(x, y);
+        let (r, attach) = self.popup_layout(p.scale());
+        p.set_rect(r);
+        p.emit("popup:attach", &attach);
         p.window.set_visible(true);
         self.popup = Some(p);
         if let Some(m) = &self.mini {
@@ -646,6 +690,7 @@ impl App {
                 w.emit("lyrics:mini-visibility", &json!(self.popup.is_some()));
             }
             Kind::Popup => {
+                w.emit("popup:attach", &self.popup_layout(w.scale()).1);
                 if op < 1.0 {
                     w.emit("mini:opacity-changed", &json!(op));
                 }
@@ -840,14 +885,27 @@ impl App {
                         }
                     }
                     w.set_pos(x + ddx, y + ddy);
-                    // 미니 플레이어를 끌면 가사 팝업도 함께
+                    // 미니 플레이어를 끌면 가사 팝업도 함께 (0.3.8: 막대 자리에서 다시 계산 — 화면 끝에서는 작업 영역 안으로 자름)
                     if kind == Kind::Mini {
                         if let Some(p) = &self.popup {
-                            let (px, py) = p.pos();
-                            p.set_pos(px + ddx, py + ddy);
+                            p.set_rect(self.popup_layout(p.scale()).0);
                         }
                     }
                 }
+            }
+            "popup:resize" => {
+                // 0.3.8: 팝업의 막대 반대쪽 가장자리를 끌어 높이를 바꾼다(CSS px = DIP). 막대 쪽 변은 그대로
+                if let Some(h) = arg(0).as_f64() {
+                    let h = (h.max(ui::POPUP_MIN_H) * 10.0).round() / 10.0;
+                    self.store.config["miniPlayer"]["popupHeight"] = json!(h);
+                    if let Some(p) = &self.popup {
+                        p.set_rect(self.popup_layout(p.scale()).0);
+                    }
+                }
+            }
+            "popup:resize-end" => {
+                // 끄는 동안은 메모리에만 두고 놓을 때 한 번 저장 (화면에 맞춰 줄어든 높이가 아니라 사용자가 고른 높이)
+                self.store.save_config();
             }
             "mini:toggle-expanded" => self.toggle_mini_mode(),
             "mini:snap-check" => self.snap_check(kind),
@@ -1135,6 +1193,19 @@ impl App {
                 self.yt_playlist = msg["info"].clone();
                 self.emit_ui("media:playlist", &self.yt_playlist);
             }
+            Some("login") => {
+                // 0.3.8: 페이지(ytcfg LOGGED_IN)가 알린 로그인 여부 — 미니 모드로 시작한 직후 한 번만 본다
+                // YTLITE_TEST_LOGIN=1: 시험용 — 비로그인 스크래치 프로필에서 '로그인됨' 경로(창 없이 계속)를 보기 위함
+                let signed_in = msg["in"].as_bool().unwrap_or(false) || std::env::var_os("YTLITE_TEST_LOGIN").is_some();
+                if self.login_wait {
+                    self.login_wait = false;
+                    self.diag(&format!("host start-mini login={signed_in}"));
+                    if !signed_in {
+                        self.show_window();
+                        self.rebuild_menu();
+                    }
+                }
+            }
             Some("svc") => self.on_svc(msg["id"].as_u64().unwrap_or(0), msg["result"].clone()),
             Some("ended") => {
                 self.diag("host queue-next");
@@ -1280,6 +1351,11 @@ impl App {
                 self.set_opacity(v);
                 self.rebuild_menu();
             }
+            Action::StartMini => {
+                let on = !self.start_mini_on();
+                self.set_mini_cfg("startMini", json!(on));
+                self.rebuild_menu();
+            }
             Action::Marquee => {
                 let on = self.mini_cfg("marquee").as_bool() == Some(false);
                 self.set_mini_cfg("marquee", json!(on));
@@ -1410,6 +1486,9 @@ impl App {
         let _ = mini.append(&op);
         let _ = menu.append(&mini);
 
+        let sm = CheckMenuItem::new("시작할 때 미니 모드", true, self.start_mini_on(), None);
+        let _ = menu.append(&sm);
+        checks.push((sm, Action::StartMini));
         let audio = CheckMenuItem::new("음악 전용 모드 (영상 최저 화질)", true, self.store.audio_only(), None);
         let _ = menu.append(&audio);
         checks.push((audio, Action::AudioOnly));
@@ -1511,6 +1590,11 @@ fn main() {
         eprintln!("[ytlite] 기존판 데이터 복사: {migrated:?}");
     }
     let store = Store::load(data_dir);
+    // 0.3.8: 시작할 때 미니 모드(기본 켬). WebView2 폴더가 없으면(첫 실행·폴더를 지운 뒤) 로그인부터 해야 하므로 창을 띄운다.
+    // 폴더가 있어도 로그인하지 않은 상태면 페이지가 알려 와 창을 띄운다(start_hidden_mini)
+    let start_mini = store.config["miniPlayer"]["startMini"].as_bool() != Some(false)
+        && data::profile_dir().join("EBWebView").is_dir()
+        && std::env::var_os("YTLITE_NO_START_MINI").is_none();
     overlay::set_log_dir(store.dir().to_path_buf());
 
     let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
@@ -1535,6 +1619,7 @@ fn main() {
         .with_inner_size(LogicalSize::new(iw, ih))
         .with_window_icon(window_icon(false))
         .with_taskbar_icon(window_icon(true))
+        .with_visible(!start_mini)
         .build(&event_loop)
         .expect("window");
 
@@ -1629,7 +1714,8 @@ fn main() {
         hidden: false,
         minimized: false,
         force_play_on_load: false,
-        start_in_tray,
+        start_in_tray: start_in_tray && !start_mini,
+        login_wait: false,
         low_memory_when_hidden: std::env::var_os("YTLITE_NO_LOWMEM").is_none(),
         render_hold: None,
         render_hold_seq: 0,
@@ -1675,7 +1761,11 @@ fn main() {
     event_loop.run(move |event, target, control_flow| {
         *control_flow = ControlFlow::Wait;
         match event {
-            Event::NewEvents(StartCause::Init) => {}
+            Event::NewEvents(StartCause::Init) => {
+                if start_mini {
+                    app.start_hidden_mini(target);
+                }
+            }
             Event::WindowEvent { window_id, event, .. } if window_id != main_id => {
                 // 0.3.6: 작업 표시줄 안에 넣어 둔 막대가 explorer와 함께 없어짐 → 상태를 비우고 3초 뒤 다시 만든다
                 // (우리가 닫을 때는 self.mini를 먼저 비우므로 여기 걸리지 않는다)
@@ -1766,6 +1856,14 @@ fn main() {
                     }
                 }
                 Later::HideAfterStart => app.hide_to_tray(target),
+                Later::LoginTimeout => {
+                    if app.login_wait {
+                        app.login_wait = false;
+                        app.diag("host start-mini login=unknown (30s) -> show window");
+                        app.show_window();
+                        app.rebuild_menu();
+                    }
+                }
                 Later::HideMini => {
                     app.close_mini(true);
                     app.rebuild_menu();

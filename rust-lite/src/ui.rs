@@ -288,6 +288,38 @@ pub fn dock_rect(tb: &Taskbar, size_dip: (f64, f64), compact: bool, anchor_left:
     (x, y, w, h)
 }
 
+/// 0.3.8: 가사 팝업 기본 높이·최소 높이(DIP). 사용자가 위(아래) 가장자리를 끌어 바꾼 높이는 `miniPlayer.popupHeight`에 기억
+pub const POPUP_H: f64 = 360.0;
+pub const POPUP_MIN_H: f64 = 200.0;
+
+/// 0.3.8: 막대에 붙인 가사 팝업 자리(물리 x, y, w, h)와 막대 위쪽인지.
+/// - 너비·왼쪽 = 막대(작업 영역 안으로 자름). 높이 = `h`(작업 영역 높이를 넘지 않음).
+/// - `above_y`: 위에 놓을 때 팝업 아래 변이 닿을 y(작업 표시줄에 겹친 막대면 작업 표시줄 위 변, 띄운 막대면 막대 위 변).
+///   `below_y`: 아래에 놓을 때 팝업 위 변의 y. 막대가 화면 아래쪽 반이면 위를, 위쪽 반이면 아래를 먼저 보고, 자리가 모자라면 반대쪽,
+///   둘 다 모자라면 넓은 쪽에 놓고 높이를 줄인다.
+pub fn popup_rect(bar: (i32, i32, i32, i32), area: (i32, i32, i32, i32), above_y: i32, below_y: i32, h: i32) -> ((i32, i32, i32, i32), bool) {
+    let (ax, ay, aw, ah) = area;
+    let w = bar.2.min(aw).max(1);
+    let x = bar.0.clamp(ax, ax + aw - w);
+    let h = h.min(ah).max(1);
+    let room_above = above_y - ay;
+    let room_below = ay + ah - below_y;
+    let prefer_above = bar.1 + bar.3 / 2 >= ay + ah / 2;
+    let above = match (room_above >= h, room_below >= h) {
+        (true, true) => prefer_above,
+        (true, false) => true,
+        (false, true) => false,
+        (false, false) => room_above >= room_below,
+    };
+    if above {
+        let h = h.min(room_above.max(1));
+        ((x, above_y - h, w, h), true)
+    } else {
+        let h = h.min(room_below.max(1));
+        ((x, below_y, w, h), false)
+    }
+}
+
 /// 끌어 놓은 막대의 x(물리)에서 기준 끝과 거리(DIP)를 구한다 — 가까운 쪽 끝을 기준으로
 pub fn dock_offset(tb: &Taskbar, x: i32, w: i32) -> (bool, f64) {
     let (ax, _, aw, _) = tb.work;
@@ -455,6 +487,36 @@ mod tests {
         assert_eq!(overlay_rect(&t, 340.0, Some(100.0)).unwrap().0, 125);
         // 알림 영역(1585 - 5)을 넘지 않음
         assert_eq!(overlay_rect(&t, 340.0, Some(5000.0)).unwrap().0, 1580 - 425);
+    }
+
+    #[test]
+    fn popup_matches_overlay_bar_and_sits_on_taskbar() {
+        // 125%: 막대 (56, 1025, 425, 50), 작업 표시줄 위 변 1020, 높이 360 DIP = 450
+        let t = tb(Some(1429), Some(491));
+        let bar = overlay_rect(&t, 340.0, None).unwrap();
+        let (r, above) = popup_rect(bar, t.work, t.rect.1, t.rect.3, 450);
+        assert!(above);
+        assert_eq!(r, (bar.0, 1020 - 450, bar.2, 450));
+        // 100%: 막대 340 px, 작업 표시줄 48 px
+        let t1 = Taskbar { rect: (0, 1032, 1920, 1080), thickness: 48, work: (0, 0, 1920, 1032), scale: 1.0, tray_left: Some(1600), start_left: Some(600), icons_right: Some(1320), ..t };
+        let bar1 = overlay_rect(&t1, 340.0, Some(700.0)).unwrap();
+        let (r1, _) = popup_rect(bar1, t1.work, t1.rect.1, t1.rect.3, 360);
+        assert_eq!(r1, (700, 1032 - 360, 340, 360));
+    }
+
+    #[test]
+    fn popup_clamped_and_flips_below() {
+        // 막대가 작업 영역 왼쪽 밖으로 걸치면 팝업은 화면 안으로 자름
+        let (r, _) = popup_rect((-30, 960, 425, 60), (0, 0, 1920, 1020), 960, 1020, 450);
+        assert_eq!(r.0, 0);
+        // 띄운 막대가 화면 위쪽에 있으면 아래로
+        let (r, above) = popup_rect((100, 10, 425, 60), (0, 0, 1920, 1020), 10, 70, 450);
+        assert!(!above);
+        assert_eq!(r, (100, 70, 425, 450));
+        // 위·아래 모두 모자라면 넓은 쪽에 맞춰 줄임
+        let (r, above) = popup_rect((100, 300, 425, 60), (0, 0, 1920, 600), 300, 360, 450);
+        assert!(above);
+        assert_eq!(r, (100, 0, 425, 300));
     }
 
     #[test]
