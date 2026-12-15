@@ -96,6 +96,10 @@ Windows 11 위젯은 하지 않음(서명된 MSIX 패키지 + 위젯 공급자�
 - 0.3.3 1회 (a) 워밍업 중에 `cargo test --release` 컴파일이 잠깐 돌았다((a)만 영향, (b)는 그 뒤).
 - 전경 창 훅·일회성 타이머는 전경이 바뀔 때만 돌아 (b)·(c)에서 부담이 보이지 않음.
 
+## 배포
+
+`OneDrive\Developed Apps\YouTubeMusicLite-시제품\YouTubeMusicLite-0.3.3-c3b2655-win-x64.zip` — 796,918 B, SHA-256 `dd87c72271d643c59d7946cbd5504bd467d6a3b992be334c62be997d52b650f9`, exe 1,597,440 B. 0.1.0~0.3.2 파일, 'YouTube Music' 폴더, 배포 스크립트는 건드리지 않음.
+
 ## 남은 일
 
 - 시작 메뉴를 닫은 뒤 작업 표시줄이 막대를 덮는 문제(위 '한계'). 주인 PC에서 얼마나 거슬리는지 보고 SetParent 시험 여부 결정.
