@@ -20,6 +20,7 @@ use std::time::Duration;
 use tao::dpi::LogicalSize;
 use tao::event::{Event, StartCause, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy, EventLoopWindowTarget};
+use tao::platform::windows::WindowBuilderExtWindows as _;
 use tao::window::{Icon as WindowIcon, Window, WindowBuilder};
 use tray_icon::menu::{CheckMenuItem, ContextMenu, Menu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem, Submenu};
 use tray_icon::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
@@ -28,7 +29,7 @@ use wry::{MemoryUsageLevel, PageLoadEvent, WebContext, WebView, WebViewBuilder, 
 
 const TITLE: &str = "YouTube Music Lite";
 const HOME_URL: &str = "https://www.youtube.com";
-const ICON_PNG: &[u8] = include_bytes!("../../assets/icon.png");
+const ICON_PNG: &[u8] = include_bytes!("../assets/png/app-256.png");
 const INJECT_JS: &str = include_str!("inject.js");
 const SERVICES_JS: &str = include_str!("services.js");
 
@@ -53,6 +54,8 @@ enum Later {
     HideAfterStart,
     HideMini,
     ClosePopup,
+    /// 막대 창이 우리 모르게 없어진 뒤(작업 표시줄 안에 있을 때 explorer 재시작) 다시 만들기
+    RecreateMini,
 }
 
 #[derive(Clone, Debug)]
@@ -135,6 +138,22 @@ struct App {
     lyrics_loading: String,
     svc_seq: u64,
     pending: HashMap<u64, Pending>,
+}
+
+/// 0.3.6 앱 아이콘을 exe 리소스(번호 1, assets/app.ico)에서 크기에 맞게 읽는다. small = 창 제목·트레이(16 DIP), big = 작업 표시줄 단추(32 DIP).
+/// 시스템 배율(125%면 20·40 px)에 맞는 항목을 Windows가 고르므로 흐리지 않다. 리소스가 없으면 None → PNG(256)로
+pub(crate) fn icon_px(big: bool) -> u32 {
+    let dpi = unsafe { windows::Win32::UI::HiDpi::GetDpiForSystem() }.max(96);
+    ((if big { 32 } else { 16 }) * dpi + 48) / 96
+}
+
+pub(crate) fn window_icon(big: bool) -> Option<WindowIcon> {
+    use tao::platform::windows::IconExtWindows;
+    let n = icon_px(big);
+    WindowIcon::from_resource(1, Some(tao::dpi::PhysicalSize::new(n, n))).ok().or_else(|| {
+        let (rgba, w, h) = load_icon();
+        WindowIcon::from_rgba(rgba, w, h).ok()
+    })
 }
 
 pub(crate) fn load_icon() -> (Vec<u8>, u32, u32) {
@@ -481,6 +500,8 @@ impl App {
     /// 자리 계산 → 창 옮기기 → 작업 표시줄 감시(전경 창 바뀜·자동 숨김) 다시 걸기
     fn place_mini(&mut self) {
         let Some(m) = &self.mini else { return };
+        // 0.3.6: 작업 표시줄 안에 넣어 둔 상태면 먼저 빼고(소유자 없는 창으로) 자리·크기를 바꾼다
+        overlay::stop();
         let (r, overlay) = self.mini_rect(m.scale());
         m.set_rect(r);
         self.mini_overlay = overlay;
@@ -1490,6 +1511,7 @@ fn main() {
         eprintln!("[ytlite] 기존판 데이터 복사: {migrated:?}");
     }
     let store = Store::load(data_dir);
+    overlay::set_log_dir(store.dir().to_path_buf());
 
     let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
     let proxy = event_loop.create_proxy();
@@ -1504,7 +1526,6 @@ fn main() {
         })));
     }
 
-    let (rgba, w, h) = load_icon();
     // 측정용: YTLITE_INNER=1280x684 (기존판 YouTube 뷰 = 1280x720 창 - 36px 타이틀바와 같은 크기)
     let (iw, ih) = std::env::var("YTLITE_INNER").ok()
         .and_then(|s| s.split_once('x').and_then(|(a, b)| Some((a.parse::<f64>().ok()?, b.parse::<f64>().ok()?))))
@@ -1512,7 +1533,8 @@ fn main() {
     let window = WindowBuilder::new()
         .with_title(TITLE)
         .with_inner_size(LogicalSize::new(iw, ih))
-        .with_window_icon(WindowIcon::from_rgba(rgba.clone(), w, h).ok())
+        .with_window_icon(window_icon(false))
+        .with_taskbar_icon(window_icon(true))
         .build(&event_loop)
         .expect("window");
 
@@ -1577,7 +1599,13 @@ fn main() {
 
     let tray = TrayIconBuilder::new()
         .with_tooltip(TITLE)
-        .with_icon(tray_icon::Icon::from_rgba(rgba, w, h).expect("tray icon"))
+        .with_icon({
+            let n = icon_px(false);
+            tray_icon::Icon::from_resource(1, Some((n, n))).unwrap_or_else(|_| {
+                let (rgba, w, h) = load_icon();
+                tray_icon::Icon::from_rgba(rgba, w, h).expect("tray icon")
+            })
+        })
         .with_menu_on_left_click(false)
         .build()
         .expect("tray");
@@ -1649,6 +1677,16 @@ fn main() {
         match event {
             Event::NewEvents(StartCause::Init) => {}
             Event::WindowEvent { window_id, event, .. } if window_id != main_id => {
+                // 0.3.6: 작업 표시줄 안에 넣어 둔 막대가 explorer와 함께 없어짐 → 상태를 비우고 3초 뒤 다시 만든다
+                // (우리가 닫을 때는 self.mini를 먼저 비우므로 여기 걸리지 않는다)
+                if matches!(event, WindowEvent::Destroyed) && app.mini.as_ref().is_some_and(|m| m.window.id() == window_id) {
+                    app.diag("overlay mini window destroyed outside (explorer restart?) -> recreate in 3s");
+                    overlay::forget();
+                    app.mini = None;
+                    app.popup = None;
+                    later(&app.proxy, 3000, Later::RecreateMini);
+                    return;
+                }
                 // 미니 플레이어·팝업 창 (Alt+F4 등으로 닫기)
                 if matches!(event, WindowEvent::CloseRequested) {
                     if app.mini.as_ref().is_some_and(|m| m.window.id() == window_id) {
@@ -1735,6 +1773,12 @@ fn main() {
                 Later::ClosePopup => {
                     app.close_popup();
                     app.rebuild_menu();
+                }
+                Later::RecreateMini => {
+                    if app.mini.is_none() {
+                        app.show_mini(target);
+                        app.rebuild_menu();
+                    }
                 }
             },
             Event::UserEvent(UserEvent::Tray(TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. })) => {

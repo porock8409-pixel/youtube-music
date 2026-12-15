@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- YouTube Music Lite (0.3.6) 원본 아이콘. make-icon.py가 만든다 — 직접 고치지 말고 make-icon.py를 고칠 것 -->
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5cff"/><stop offset="1" stop-color="#2e2a9e"/></linearGradient></defs>
+  <rect x="4" y="4" width="248" height="248" rx="60" fill="url(#g)"/>
+  <ellipse cx="96" cy="180" rx="52" ry="40" transform="rotate(-22 96 180)" fill="#fff"/>
+  <rect x="118" y="40" width="34" height="146" fill="#fff"/>
+  <path d="M152,40 C192,56 220,90 212,144 C204,118 184,104 152,104 Z" fill="#fff"/>
+</svg>

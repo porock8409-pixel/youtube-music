@@ -55,7 +55,23 @@ impl UiWin {
         (s.width as i32, s.height as i32)
     }
     pub fn set_pos(&self, x: i32, y: i32) {
+        if crate::overlay::is_docked() && self.is_child() {
+            // 0.3.6: 작업 표시줄 안에 넣어 둔 막대는 부모 기준 좌표로 옮긴다 (tao는 화면 좌표로 SetWindowPos)
+            use windows::Win32::Foundation::HWND;
+            use windows::Win32::UI::WindowsAndMessaging::{SWP_NOACTIVATE, SWP_NOOWNERZORDER, SWP_NOSIZE, SWP_NOZORDER, SetWindowPos};
+            let (cx, cy) = crate::overlay::to_window_coords(self.hwnd(), x, y);
+            unsafe {
+                let _ = SetWindowPos(HWND(self.hwnd() as _), None, cx, cy, 0, 0, SWP_NOZORDER | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+            }
+            return;
+        }
         self.window.set_outer_position(PhysicalPosition::new(x, y));
+    }
+    /// 다른 창의 자식(작업 표시줄 안에 넣어 둔 미니 막대)인가
+    fn is_child(&self) -> bool {
+        use windows::Win32::Foundation::HWND;
+        use windows::Win32::UI::WindowsAndMessaging::{GWL_STYLE, GetWindowLongPtrW, WS_CHILD};
+        unsafe { GetWindowLongPtrW(HWND(self.hwnd() as _), GWL_STYLE) & WS_CHILD.0 as isize != 0 }
     }
     /// 위치·크기(물리 픽셀). 다른 배율 모니터로 옮기면 tao가 크기를 바꾸므로 옮긴 뒤 크기를 다시 맞춘다
     /// (tao의 set_inner_size는 확장→막대 전환 때 크기가 어긋나는 일이 있어(0.3.3 시험: 425×50 대신 354×42) SetWindowPos로 직접 한다.
@@ -64,6 +80,9 @@ impl UiWin {
         use windows::Win32::Foundation::HWND;
         use windows::Win32::UI::WindowsAndMessaging::{SWP_NOACTIVATE, SWP_NOOWNERZORDER, SWP_NOZORDER, SetWindowPos};
         let h = HWND(self.hwnd() as _);
+        // 작업 표시줄 안에 넣어 둔 동안은 부모 기준 좌표 (보통은 그대로)
+        let (x, y) = crate::overlay::to_window_coords(self.hwnd(), r.0, r.1);
+        let r = (x, y, r.2, r.3);
         unsafe {
             // 다른 배율 모니터로 옮기면 WM_DPICHANGED로 크기가 바뀌므로 한 번 더 맞춘다
             for _ in 0..2 {
@@ -316,7 +335,6 @@ pub fn build<T: 'static>(
     proxy: EventLoopProxy<T>,
     to_event: fn(Kind, String) -> T,
 ) -> Option<UiWin> {
-    let (rgba, w, h) = crate::load_icon();
     let window = WindowBuilder::new()
         .with_title(if kind == Kind::Mini { "YouTube Music Lite 미니 플레이어" } else { "YouTube Music Lite 가사" })
         .with_inner_size(LogicalSize::new(size.0, size.1))
@@ -332,7 +350,7 @@ pub fn build<T: 'static>(
         // 미니 플레이어는 눌러도 활성 창이 되지 않는다(WS_EX_NOACTIVATE) — 포커스를 뺏지 않음. 팝업은 검색 입력이 있어 그대로
         .with_focusable(kind != Kind::Mini)
         .with_focused(false)
-        .with_window_icon(tao::window::Icon::from_rgba(rgba, w, h).ok())
+        .with_window_icon(crate::window_icon(false))
         .build(target)
         .ok()?;
     let page = if kind == Kind::Mini { "mini.html" } else { "popup.html" };
