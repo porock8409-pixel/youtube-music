@@ -1,0 +1,12 @@
+   0.02      {"novideo":true}
+   0.59      {"ad":false,"adi":false,"t":0,"dur":281.52,"paused":false,"rs":0,"muted":false,"vol":0.5182030920072271,"ps":3,"vid":"kJQP7kiw5Fk","src":"blob:https://www.youtube.com/928b622a-c5","skip":false,"vis":"visible","ended":""}
+   0.85      {"ad":false,"adi":false,"t":0,"dur":281.52,"paused":false,"rs":1,"muted":false,"vol":0.5182030920072271,"ps":3,"vid":"kJQP7kiw5Fk","src":"blob:https://www.youtube.com/928b622a-c5","skip":false,"vis":"visible","ended":""}
+   1.12      {"ad":false,"adi":false,"t":0,"dur":281.52,"paused":false,"rs":4,"muted":false,"vol":0.5182030920072271,"ps":3,"vid":"kJQP7kiw5Fk","src":"blob:https://www.youtube.com/928b622a-c5","skip":false,"vis":"visible","ended":""}
+   1.91      {"novideo":true}
+   2.81      {"ad":true,"adi":true,"t":0,"dur":28.52,"paused":false,"rs":1,"muted":false,"vol":0.5616942783556396,"ps":-1,"vid":"kJQP7kiw5Fk","src":"blob:https://www.youtube.com/014e19fa-ef","skip":false,"vis":"visible","ended":""}
+   3.08      {"ad":true,"adi":true,"t":0.12,"dur":28.52,"paused":false,"rs":4,"muted":false,"vol":0.5616942783556396,"ps":-1,"vid":"kJQP7kiw5Fk","src":"blob:https://www.youtube.com/014e19fa-ef","skip":true,"vis":"visible","ended":""}
+  33.09 JUMP {"ad":true,"adi":true,"t":0,"dur":0,"paused":true,"rs":0,"muted":false,"vol":0.5616942783556396,"ps":-1,"vid":"kJQP7kiw5Fk","src":"","skip":true,"vis":"visible","ended":""}
+  40.49      {"ad":true,"adi":true,"t":0,"dur":0,"paused":false,"rs":0,"muted":false,"vol":0.3273407024161363,"ps":-1,"vid":"kJQP7kiw5Fk","src":"blob:https://www.youtube.com/fa58cedd-b2","skip":false,"vis":"visible","ended":""}
+  41.07      {"ad":true,"adi":true,"t":0,"dur":179,"paused":false,"rs":0,"muted":false,"vol":0.3273407024161363,"ps":-1,"vid":"kJQP7kiw5Fk","src":"blob:https://www.youtube.com/fa58cedd-b2","skip":false,"vis":"visible","ended":""}
+  42.55      {"ad":true,"adi":true,"t":0,"dur":179.52,"paused":false,"rs":1,"muted":false,"vol":0.5814334323084471,"ps":-1,"vid":"kJQP7kiw5Fk","src":"blob:https://www.youtube.com/fa58cedd-b2","skip":false,"vis":"visible","ended":""}
+  42.84      {"ad":true,"adi":true,"t":0.05,"dur":179.52,"paused":false,"rs":4,"muted":false,"vol":0.5814334323084471,"ps":-1,"vid":"kJQP7kiw5Fk","src":"blob:https://www.youtube.com/fa58cedd-b2","skip":true,"vis":"visible","ended":""}

@@ -1,7 +1,7 @@
 //! YouTube Music Lite — Electron 판(v3.7.0)의 Windows 경량 시제품. tao(창) + wry(WebView2) + tray-icon.
 //!
 //! 범위: 로그인 유지(별도 WebView2 프로필), 재생, 최소화·트레이 상태 백그라운드 재생, 트레이 메뉴,
-//! 기존판 데이터(즐겨찾기·최근 재생·재생목록) 복사 이관, 광고 스킵·음악 전용 모드·커스텀 큐 재생,
+//! 기존판 데이터(즐겨찾기·최근 재생·재생목록) 복사 이관, 음악 전용 모드·커스텀 큐 재생(광고 건너뛰기는 0.3.2에서 제거 — 광고는 그대로 재생),
 //! 미니 플레이어·가사 팝업(6탭: 가사/재생목록/즐겨찾기/히스토리/검색/라이브러리) — 기존판 HTML 그대로(ui.rs).
 //! 나머지는 docs/rust-port/ 우선순위 표 참고.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -94,7 +94,6 @@ struct App {
     current: Song,
     thumbnail: String,
     playing: bool,
-    ad: bool,
     muted: bool,
     volume: i64,
     yt_playlist: Value,
@@ -186,7 +185,7 @@ impl App {
     fn media(&self) -> Value {
         json!({
             "title": self.current.title, "artist": self.current.artist, "thumbnail": self.thumbnail,
-            "videoId": self.current.video_id, "isPlaying": self.playing, "isMuted": self.muted, "adShowing": self.ad,
+            "videoId": self.current.video_id, "isPlaying": self.playing, "isMuted": self.muted,
         })
     }
 
@@ -952,15 +951,11 @@ impl App {
                 self.emit_ui("media:playlist", &self.yt_playlist);
             }
             Some("svc") => self.on_svc(msg["id"].as_u64().unwrap_or(0), msg["result"].clone()),
-            Some("ad") => {
-                self.ad = msg.get("on").and_then(|v| v.as_bool()).unwrap_or(false);
-                self.send_media();
-            }
             Some("ended") => {
                 self.queue_step(1);
             }
             Some("diag") => {
-                // 광고 처리 진단 로그 (data\diag.log, 512 KB 넘으면 diag.old.log로 돌림)
+                // 재생 진단 로그 — 멈춤·버퍼링·되감기 (data\diag.log, 512 KB 넘으면 diag.old.log로 돌림)
                 let line = msg["line"].as_str().unwrap_or("");
                 eprintln!("[ytlite] {line}");
                 let path = self.store.dir().join("diag.log");
@@ -1328,21 +1323,17 @@ fn main() {
         browser_args.push_str(&format!(" --remote-debugging-port={port}"));
     }
 
-    // 진단·조정용: YTLITE_EXTRA_ARGS(브라우저 인자 추가), YTLITE_BLOCK_AV1=1/0
+    // 진단·조정용: YTLITE_EXTRA_ARGS(브라우저 인자 추가)
     if let Ok(extra) = std::env::var("YTLITE_EXTRA_ARGS") {
         browser_args.push(' ');
         browser_args.push_str(&extra);
     }
-    // AV1 차단: 기존판처럼 음악 전용 모드를 끈 때만(inject.js). 0.3.0은 늘 막았으나(창을 띄운 재생 CPU, docs/rust-port/08-cpu-visible.md)
-    // 0.3.1에서 기본을 기존판과 같게 되돌림 — 광고 구간 끊김 신고(09-ad-stutter.md) 때 0.3.0에서 새로 들어간 변수라서. 숨김 재생엔 영향 없음
-    // (숨기면 영상 디코드가 멈춘다). 켜기: YTLITE_BLOCK_AV1=1
-    let block_av1 = std::env::var("YTLITE_BLOCK_AV1").as_deref() == Ok("1");
+    // 0.3.2: AV1 차단(코덱 판별 덮어쓰기)·광고 건너뛰기 제거 — YouTube 광고 차단 경고 대응. docs/rust-port/11-no-adskip.md
     let mut ctx = WebContext::new(Some(data::profile_dir()));
     let script = INJECT_JS
         .replace("/*__SERVICES__*/", SERVICES_JS)
         .replace("__AUDIO_ONLY__", if store.audio_only() { "true" } else { "false" })
-        .replace("__CUSTOM_QUEUE__", "false")
-        .replace("__BLOCK_AV1__", if block_av1 { "true" } else { "false" });
+        .replace("__CUSTOM_QUEUE__", "false");
     let p_ipc = proxy.clone();
     let p_load = proxy.clone();
     let webview = common_webview(WebViewBuilder::new_with_web_context(&mut ctx), &browser_args)
@@ -1381,7 +1372,6 @@ fn main() {
         current: Song::default(),
         thumbnail: String::new(),
         playing: false,
-        ad: false,
         muted: false,
         volume: 100,
         yt_playlist: Value::Null,

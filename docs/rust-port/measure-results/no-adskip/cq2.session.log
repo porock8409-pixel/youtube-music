@@ -1,0 +1,10 @@
+19923956 "YouTube Music Lite" -> minimize
+mini wait 1
+["http://ytl.localhost/mini.html"
+"https://www.youtube.com/watch?v=kJQP7kiw5Fk"]
+play: 1
+customQueue? "true"
+content after 5 polls url="https://www.youtube.com/watch?v=kJQP7kiw5Fk&autoplay=1"
+1
+after end: 4s url="https://www.youtube.com/watch?v=JGwWNGJdvx8&autoplay=1"
+1797296194310 hidden=true queue-end {"vid":"kJQP7kiw5Fk"}

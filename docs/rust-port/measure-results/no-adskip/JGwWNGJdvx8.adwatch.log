@@ -1,0 +1,9 @@
+   0.00      {"novideo":true}
+   0.89      {"ad":false,"adi":false,"t":0,"dur":0,"paused":false,"rs":0,"muted":false,"vol":0.4813932595423893,"ps":3,"vid":"JGwWNGJdvx8","src":"blob:https://www.youtube.com/158548aa-a3","skip":false,"vis":"visible","ended":""}
+   1.16      {"ad":false,"adi":false,"t":0,"dur":263.24,"paused":false,"rs":4,"muted":false,"vol":0.4813932595423893,"ps":3,"vid":"JGwWNGJdvx8","src":"blob:https://www.youtube.com/158548aa-a3","skip":false,"vis":"visible","ended":""}
+   1.66      {"ad":false,"adi":false,"t":0.38,"dur":263.24,"paused":false,"rs":4,"muted":false,"vol":0.4813932595423893,"ps":1,"vid":"JGwWNGJdvx8","src":"blob:https://www.youtube.com/158548aa-a3","skip":false,"vis":"visible","ended":""}
+   1.92      {"novideo":true}
+   2.84      {"ad":true,"adi":true,"t":0.04,"dur":104,"paused":false,"rs":4,"muted":false,"vol":0.5623413251903491,"ps":-1,"vid":"JGwWNGJdvx8","src":"blob:https://www.youtube.com/c21390c8-c2","skip":true,"vis":"visible","ended":""}
+ 107.21 JUMP {"ad":true,"adi":true,"t":0,"dur":0,"paused":true,"rs":0,"muted":false,"vol":0.5623413251903491,"ps":-1,"vid":"JGwWNGJdvx8","src":"","skip":true,"vis":"visible","ended":""}
+ 114.26      {"ad":true,"adi":true,"t":0,"dur":83,"paused":false,"rs":0,"muted":false,"vol":0.6144690317057614,"ps":-1,"vid":"JGwWNGJdvx8","src":"blob:https://www.youtube.com/e164220f-b6","skip":false,"vis":"visible","ended":""}
+ 114.52      {"ad":true,"adi":true,"t":0.01,"dur":83.62,"paused":false,"rs":4,"muted":false,"vol":0.6025595860743577,"ps":-1,"vid":"JGwWNGJdvx8","src":"blob:https://www.youtube.com/e164220f-b6","skip":true,"vis":"visible","ended":""}
