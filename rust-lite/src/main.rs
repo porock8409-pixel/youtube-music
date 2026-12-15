@@ -140,7 +140,7 @@ struct App {
     pending: HashMap<u64, Pending>,
 }
 
-/// 0.3.6 앱 아이콘을 exe 리소스(번호 1, assets/app.ico)에서 크기에 맞게 읽는다. small = 창 제목·트레이(16 DIP), big = 작업 표시줄 단추(32 DIP).
+/// 앱 아이콘(0.3.7부터 YouTube Music 로고)을 exe 리소스(번호 1, assets/app.ico)에서 크기에 맞게 읽는다. small = 창 제목·트레이(16 DIP), big = 작업 표시줄 단추(32 DIP).
 /// 시스템 배율(125%면 20·40 px)에 맞는 항목을 Windows가 고르므로 흐리지 않다. 리소스가 없으면 None → PNG(256)로
 pub(crate) fn icon_px(big: bool) -> u32 {
     let dpi = unsafe { windows::Win32::UI::HiDpi::GetDpiForSystem() }.max(96);
