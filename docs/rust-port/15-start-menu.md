@@ -97,7 +97,7 @@ run-session.sh(30초 워밍업 + 60초×3, 비로그인 스크래치 프로필, 
 - 쓰는 곳: 메인 창 작은 아이콘(16 DIP)·작업 표시줄 단추(32 DIP, `with_taskbar_icon`), 트레이(16 DIP), 미니·가사 창. 모두 `Icon::from_resource(1, 크기)`로 시스템 배율에 맞는 항목을 읽음(125%: 20·40 px) — 0.3.5까지는 256 px PNG 하나를 Windows가 줄여 썼다. 리소스를 못 읽으면 같은 도안 256 px PNG로.
 - 미리보기 단추(thumbbar)는 원래 코드로 그린 이전·재생·다음 아이콘이라 그대로. 작업 표시줄 미리보기 창 자체는 창 내용.
 - 기존판(Electron)의 `assets/icon.*`(YouTube Music 로고 모양)은 기존 앱이 쓰므로 건드리지 않음.
-- 화면: 크기별(어두운·밝은 바탕) [img/036-icon-sizes.png](img/036-icon-sizes.png), 작업 표시줄 [img/036-icon-taskbar.png](img/036-icon-taskbar.png), 트레이 [img/036-icon-tray.png](img/036-icon-tray.png), 확대(트레이 20 px·작업 표시줄 40 px) [img/036-icon-tray-taskbar-zoom.png](img/036-icon-tray-taskbar-zoom.png), 탐색기 [img/036-icon-explorer.png](img/036-icon-explorer.png). 100% 배율은 이 PC 설정을 바꾸지 않아 실제로 못 봄(16 px 항목은 위 미리보기로 확인).
+- 화면: 크기별(어두운·밝은 바탕) [img/036-icon-sizes.png](img/036-icon-sizes.png), 작업 표시줄 [img/036-icon-taskbar.png](img/036-icon-taskbar.png), 트레이 [img/036-icon-tray.png](img/036-icon-tray.png), 확대(트레이 20 px·작업 표시줄 40 px) [img/036-icon-tray-taskbar-zoom.png](img/036-icon-tray-taskbar-zoom.png), exe 리소스를 셸이 꺼낸 그대로(`SHDefExtractIcon`·`SHGetFileInfo` = 탐색기가 쓰는 경로, 16~256) [img/036-icon-exe.png](img/036-icon-exe.png) — 탐색기 창 자체를 찍으려다 다른 앱 창이 찍혀 그 파일은 지우고 이것으로 대신함. 100% 배율은 이 PC 설정을 바꾸지 않아 실제로 못 봄(16 px 항목은 위 미리보기로 확인).
 
 ## 6. 남은 위험
 
@@ -106,3 +106,6 @@ run-session.sh(30초 워밍업 + 60초×3, 비로그인 스크래치 프로필, 
 - 넣어 둔 동안 explorer 작업 표시줄 스레드와 입력 큐가 묶인다. explorer가 멈추면 앱 창 입력도 멈출 수 있다. explorer 재시작 복구는 시험하지 못했다.
 - `GetWindowBand`(문서 없음)와 Windows 11 작업 표시줄 구조(XAML 섬이 입력을 가져감)에 기대는 부분이 있어 Windows 업데이트로 바뀔 수 있다. 넣기에 실패하면 0.3.5 방식으로 돌아가게 했다.
 - 이 PC의 Moru 같은 '모니터보다 큰 창'이 셸에서도 전체 화면으로 보이게 되는 앱이 있으면 그때는 숨긴다(셸과 같은 판단).
+
+## 7. 배포
+`OneDrive\Developed Apps\YouTubeMusicLite-시제품\YouTubeMusicLite-0.3.6-9b7f31b-win-x64.zip` — 846,927 B, SHA-256 `45c1b48f83a28f8fcf772306489293e2f7555b1c1b8ed9c43da38ae6cb8e36f7`, exe 1,659,904 B(`--version` → 0.3.6, 아이콘 리소스로 약 43 KB 늘어남). README.txt에 0.3.6 절. 0.1.0~0.3.5 파일, 'YouTube Music' 폴더, 배포 스크립트, 기존판 `assets/icon.*`는 건드리지 않음.
