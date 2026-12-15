@@ -20,6 +20,9 @@
 | 14. 창을 숨기면 광고·곡 넘김에서 멈춤 — 숨긴 채 그리기 유지 (0.3.5) | [14-hidden-render.md](14-hidden-render.md) |
 | 15. 시작 메뉴를 닫은 뒤 작업 표시줄이 막대를 덮음, 새 앱 아이콘 (0.3.6) | [15-start-menu.md](15-start-menu.md) |
 | 16. 앱 아이콘을 YouTube Music 로고로 (0.3.7, 비공개 빌드) | [16-ytm-icon.md](16-ytm-icon.md) |
+| 17. 가사 팝업을 막대에 맞춤, 미니 모드로 시작 (0.3.8) | [17-popup-startmini.md](17-popup-startmini.md) |
+
+요약(17, 0.3.8, 2026-12-15): 가사 팝업이 막대와 같은 너비·양 끝으로 막대 바로 위(겹친 막대면 아래 변 = 작업 표시줄 위 변)에 붙고 막대 끌기를 따라감, 높이 끌어 조절·기억. 0.3.7 팝업은 tao 크기가 375×333 px로 남고 CSS 고정이라 잘렸음. 로그인돼 있으면 메인 창 없이 막대만으로 시작(트레이 '시작할 때 미니 모드', 기본 켬), 시작 그리기 유지로 숨긴 채 첫 곡 재생. CPU 비교는 주인 요청으로 중단, 측정 안 함.
 
 요약(16, 0.3.7, 2026-12-15): 주인 지정으로 앱 아이콘을 기존 Electron 앱과 같은 YouTube Music 로고(빨간 원·흰 고리·흰 재생 삼각형)로 바꿈. 16·20 px은 픽셀 경계 손맞춤. 기능은 0.3.6과 같음. 비공개 개인 빌드.
 
@@ -38,6 +41,8 @@
 요약(0.2.0): 최소화+미니 플레이어 재생 상태에서 CPU 0.74(기존판) vs 0.78%(시제품) — 같은 수준, 메모리(Private WS) 490 vs 257 MB. 일시정지+미니 0.54 vs 0.50%, 425 vs 316 MB. 창 띄운 재생은 여전히 시제품 CPU가 높음(1.27 vs 0.88). exe 약 1.5 MB.
 
 0.1.0 요약(미니 플레이어 없음): 숨기고 듣는 상태에서 CPU 0.90 → 0.22%(12코어 정규화), 메모리(Private WS) 505 → 126 MB. 창을 띄우고 재생할 때 CPU는 시제품이 더 높음(1.22 vs 0.90). exe 약 1 MB(기존 설치본 88.6 MB).
+
+시험용 배포 0.3.8(팝업 막대 맞춤·미니 모드로 시작, [17](17-popup-startmini.md)): `OneDrive\Developed Apps\YouTubeMusicLite-시제품\YouTubeMusicLite-0.3.8-edd6bf3-win-x64.zip` (824,050 B, SHA-256 9ede1bfa8d4aaca4c4ae86ae8449d18c0749c05901c3ba8d2bd6195209e1dab3, exe 1,640,960 B). 이전 파일은 그대로 둠.
 
 시험용 배포 0.3.7(YouTube Music 로고 아이콘, 비공개, [16](16-ytm-icon.md)): `OneDrive\Developed Apps\YouTubeMusicLite-시제품\YouTubeMusicLite-0.3.7-2e762e7-win-x64.zip` (820,227 B, SHA-256 4e8bd81f3d8905566578a2eaef275bc32b6203088f10765facb436a54b90f837, exe 1,633,280 B). 이전 파일은 그대로 둠.
 
