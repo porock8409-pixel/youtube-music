@@ -53,7 +53,7 @@ enum Later {
     ClosePopup,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 enum Action {
     PlayPause,
     Next,
@@ -63,6 +63,7 @@ enum Action {
     PlayPlaylist(String),
     StopQueue,
     AudioOnly,
+    AutoSkip,
     ShowWindow,
     Quit,
     // 미니 플레이어·가사
@@ -155,6 +156,32 @@ impl App {
         let _ = self.webview.evaluate_script(js);
     }
 
+    /// 진단 로그 한 줄 (현지 시각, 숨김 여부, 미니 표시 여부를 앞에 붙임)
+    fn diag(&self, line: &str) {
+        let flags = format!("hidden={} mini={}", u8::from(self.hidden || self.minimized), u8::from(self.mini.is_some()));
+        data::diag_append(self.store.dir(), &format!("{flags} {}", truncate(line, 400)));
+    }
+
+    /// 페이지 좌표(CSS px)에 왼쪽 클릭 한 번 — WebView2 DevTools 프로토콜 Input.dispatchMouseEvent(브라우저 입력 경로, isTrusted=true)
+    fn trusted_click(&self, x: f64, y: f64) {
+        use webview2_com::CallDevToolsProtocolMethodCompletedHandler;
+        use windows::core::HSTRING;
+        let wv = self.webview.webview();
+        let method = HSTRING::from("Input.dispatchMouseEvent");
+        for (ty, buttons) in [("mouseMoved", 0), ("mousePressed", 1), ("mouseReleased", 0)] {
+            let params = HSTRING::from(format!(r#"{{"type":"{ty}","x":{x},"y":{y},"button":"{}","buttons":{buttons},"clickCount":{}}}"#, if ty == "mouseMoved" { "none" } else { "left" }, if ty == "mouseMoved" { 0 } else { 1 }));
+            let h = CallDevToolsProtocolMethodCompletedHandler::create(Box::new(|r, _| {
+                if let Err(e) = r {
+                    eprintln!("[ytlite] 클릭 실패: {e}");
+                }
+                Ok(())
+            }));
+            unsafe {
+                let _ = wv.CallDevToolsProtocolMethod(&method, &params, &h);
+            }
+        }
+    }
+
     fn cmd(&self, name: &str, arg: Value) {
         self.eval(&format!("window.__ytl && window.__ytl.cmd({}, {})", Value::from(name), arg));
     }
@@ -236,6 +263,7 @@ impl App {
             let _ = self.webview.set_memory_usage_level(MemoryUsageLevel::Low);
         }
         self.hidden = true;
+        self.diag("host hide");
         if self.auto_show_mini() && !self.current.title.is_empty() {
             self.show_mini(target);
         }
@@ -249,6 +277,7 @@ impl App {
         self.window.set_focus();
         self.hidden = false;
         self.minimized = false;
+        self.diag("host show");
         // 기존판: 메인 창을 다시 열면 미니 플레이어를 숨긴다
         if self.auto_show_mini() && self.mini.is_some() {
             self.close_mini(false);
@@ -1040,22 +1069,26 @@ impl App {
             }
             Some("svc") => self.on_svc(msg["id"].as_u64().unwrap_or(0), msg["result"].clone()),
             Some("ended") => {
+                self.diag("host queue-next");
                 self.queue_step(1);
             }
             Some("diag") => {
-                // 재생 진단 로그 — 멈춤·버퍼링·되감기 (data\diag.log, 512 KB 넘으면 diag.old.log로 돌림)
+                // 재생 진단 로그 — 광고 시작·끝, 건너뛰기 누름, 곡 바뀜, 플레이어 상태, 멈춤·복구 (data\diag.log, data::diag_append)
                 let line = msg["line"].as_str().unwrap_or("");
                 eprintln!("[ytlite] {line}");
-                let path = self.store.dir().join("diag.log");
-                if std::fs::metadata(&path).map(|m| m.len() > 512 * 1024).unwrap_or(false) {
-                    let _ = std::fs::rename(&path, self.store.dir().join("diag.old.log"));
-                }
-                if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&path) {
-                    use std::io::Write;
-                    let _ = writeln!(f, "{} hidden={} {}", data::now_ms(), self.hidden || self.minimized, truncate(line, 400));
+                self.diag(line);
+            }
+            Some("skipClick") => {
+                // 광고 '건너뛰기' 버튼 누르기 — YouTube가 버튼을 보여 줄 때만 페이지가 요청한다(inject.js checkSkip)
+                if self.store.auto_skip() {
+                    let (x, y) = (msg["x"].as_f64().unwrap_or(-1.0), msg["y"].as_f64().unwrap_or(-1.0));
+                    if x >= 0.0 && y >= 0.0 {
+                        self.trusted_click(x, y);
+                    }
                 }
             }
             Some("stuck") if self.hidden || self.minimized => {
+                self.diag(&format!("host render-3s why={}", msg["why"].as_str().unwrap_or("ended")));
                 // 숨긴 페이지가 곡 끝에서 다음 곡으로 못 넘어감 → 3초만 렌더링을 켠다 (기존판 holdYoutubeRendering)
                 unsafe {
                     let _ = self.webview.controller().SetIsVisible(true);
@@ -1070,6 +1103,7 @@ impl App {
     fn on_page_loaded(&mut self) {
         self.cmd("audioOnly", Value::from(self.store.audio_only()));
         self.cmd("customQueue", Value::from(self.store.queue_active));
+        self.cmd("autoSkip", Value::from(self.store.auto_skip()));
         self.update_progress_flag();
         if self.force_play_on_load {
             self.force_play_on_load = false;
@@ -1078,6 +1112,9 @@ impl App {
     }
 
     fn run_action(&mut self, a: Action, target: &EventLoopWindowTarget<UserEvent>) -> bool {
+        if matches!(a, Action::PlayPause | Action::Next | Action::Prev) {
+            self.diag(&format!("host action={a:?}"));
+        }
         match a {
             Action::PlayPause => self.cmd("playPause", Value::Null),
             Action::Next => {
@@ -1113,6 +1150,13 @@ impl App {
                 let on = !self.store.audio_only();
                 self.store.set_audio_only(on);
                 self.cmd("audioOnly", Value::Bool(on));
+                self.rebuild_menu();
+            }
+            Action::AutoSkip => {
+                let on = !self.store.auto_skip();
+                self.store.set_auto_skip(on);
+                self.cmd("autoSkip", Value::Bool(on));
+                self.diag(&format!("host auto-skip={on}"));
                 self.rebuild_menu();
             }
             Action::ShowWindow => self.show_window(),
@@ -1282,6 +1326,9 @@ impl App {
         let audio = CheckMenuItem::new("음악 전용 모드 (영상 최저 화질)", true, self.store.audio_only(), None);
         let _ = menu.append(&audio);
         checks.push((audio, Action::AudioOnly));
+        let skip = CheckMenuItem::new("광고 건너뛰기 버튼 자동 누르기", true, self.store.auto_skip(), None);
+        let _ = menu.append(&skip);
+        checks.push((skip, Action::AutoSkip));
         for (c, a) in checks {
             actions.insert(c.id().clone(), a);
         }
@@ -1441,7 +1488,8 @@ fn main() {
     let script = INJECT_JS
         .replace("/*__SERVICES__*/", SERVICES_JS)
         .replace("__AUDIO_ONLY__", if store.audio_only() { "true" } else { "false" })
-        .replace("__CUSTOM_QUEUE__", "false");
+        .replace("__CUSTOM_QUEUE__", "false")
+        .replace("__AUTO_SKIP__", if store.auto_skip() { "true" } else { "false" });
     let p_ipc = proxy.clone();
     let p_load = proxy.clone();
     let webview = common_webview(WebViewBuilder::new_with_web_context(&mut ctx), &browser_args)
@@ -1521,6 +1569,7 @@ fn main() {
         });
     }
     app.rebuild_menu();
+    app.diag(&format!("host start v{} auto-skip={}", env!("CARGO_PKG_VERSION"), app.store.auto_skip()));
     let main_id = app.window.id();
 
     event_loop.run(move |event, target, control_flow| {
@@ -1578,8 +1627,14 @@ fn main() {
             Event::UserEvent(UserEvent::Media(b)) => {
                 use smtc::MediaButton as B;
                 match b {
-                    B::Play => app.cmd("play", Value::Null),
-                    B::Pause => app.cmd("pause", Value::Null),
+                    B::Play => {
+                        app.diag("host media-key=play");
+                        app.cmd("play", Value::Null)
+                    }
+                    B::Pause => {
+                        app.diag("host media-key=pause");
+                        app.cmd("pause", Value::Null)
+                    }
                     B::Next => {
                         app.run_action(Action::Next, target);
                     }

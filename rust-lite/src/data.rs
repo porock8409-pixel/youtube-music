@@ -94,6 +94,26 @@ pub fn write_json(path: &Path, v: &Value) {
     }
 }
 
+/// 진단 로그용 현지 시각 "2026-12-15 12:34:56.789"
+pub fn local_time() -> String {
+    let t = unsafe { windows::Win32::System::SystemInformation::GetLocalTime() };
+    format!("{:04}-{:02}-{:02} {:02}:{:02}:{:02}.{:03}", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, t.wMilliseconds)
+}
+
+/// 진단 로그 한 줄 추가: data\diag.log, 256 KB 넘으면 diag.old.log로 돌림(파일 2개, 최대 약 512 KB)
+pub fn diag_append(dir: &Path, line: &str) {
+    let path = dir.join("diag.log");
+    if fs::metadata(&path).map(|m| m.len() > 256 * 1024).unwrap_or(false) {
+        let _ = fs::rename(&path, dir.join("diag.old.log"));
+    }
+    let open = || fs::OpenOptions::new().create(true).append(true).open(&path);
+    // 첫 실행 직후엔 data 폴더가 아직 없을 수 있다
+    if let Ok(mut f) = open().or_else(|_| fs::create_dir_all(dir).and_then(|_| open())) {
+        use std::io::Write;
+        let _ = writeln!(f, "{} {}", local_time(), line);
+    }
+}
+
 pub fn now_ms() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -423,6 +443,16 @@ impl Store {
 
     pub fn set_audio_only(&mut self, on: bool) {
         self.config["audioOnlyMode"] = json!(on);
+        self.save_config();
+    }
+
+    /// 0.3.4: 광고 건너뛰기 버튼 자동 누르기 (기본 ON)
+    pub fn auto_skip(&self) -> bool {
+        self.config.get("autoSkipAdButton").and_then(|v| v.as_bool()) != Some(false)
+    }
+
+    pub fn set_auto_skip(&mut self, on: bool) {
+        self.config["autoSkipAdButton"] = json!(on);
         self.save_config();
     }
 

@@ -1,0 +1,24 @@
+    0.0 {"ad":true,"ps":-1,"paused":false,"t":1.8,"dur":64.6,"vid":"kJQP7kiw5Fk","skip":false,"vis":"visible","warn":false}
+   10.0 {"ad":true,"ps":-1,"paused":false,"t":11.8,"dur":64.6,"vid":"kJQP7kiw5Fk","skip":true,"vis":"visible","warn":false}
+   65.1 {"ad":true,"ps":-1,"paused":true,"t":0,"dur":0,"vid":"kJQP7kiw5Fk","skip":true,"vis":"visible","warn":false}
+   70.1 {"ad":true,"ps":-1,"paused":false,"t":0,"dur":116.2,"vid":"kJQP7kiw5Fk","skip":false,"vis":"visible","warn":false}
+   80.2 {"ad":true,"ps":-1,"paused":false,"t":9.8,"dur":116.2,"vid":"kJQP7kiw5Fk","skip":true,"vis":"visible","warn":false}
+  190.4 {"ad":false,"ps":1,"paused":false,"t":3.5,"dur":281.5,"vid":"kJQP7kiw5Fk","skip":false,"vis":"visible","warn":false}
+  215.4 SEEK-END #1 kJQP7kiw5Fk dur=281.5
+  225.4 {"ad":false,"ps":0,"paused":true,"t":281.5,"dur":281.5,"vid":"kJQP7kiw5Fk","skip":false,"vis":"visible","warn":false}
+  230.5 {"ad":false,"ps":1,"paused":false,"t":4,"dur":8615.4,"vid":"y8JsePh2kjs","skip":false,"vis":"visible","warn":false}
+  255.5 SEEK-END #2 y8JsePh2kjs dur=8615.4
+  265.5 {"ad":true,"ps":1,"paused":false,"t":1.6,"dur":15,"vid":"y8JsePh2kjs","skip":false,"vis":"visible","warn":false}
+  270.5 {"ad":true,"ps":1,"paused":false,"t":6.6,"dur":15,"vid":"y8JsePh2kjs","skip":true,"vis":"visible","warn":false}
+  280.6 {"ad":true,"ps":1,"paused":false,"t":1.4,"dur":15,"vid":"y8JsePh2kjs","skip":false,"vis":"visible","warn":false}
+  285.6 {"ad":true,"ps":1,"paused":false,"t":6.4,"dur":15,"vid":"y8JsePh2kjs","skip":true,"vis":"visible","warn":false}
+  295.6 {"ad":false,"ps":0,"paused":true,"t":0,"dur":0,"vid":"y8JsePh2kjs","skip":false,"vis":"visible","warn":false}
+  310.6 {"ad":false,"ps":1,"paused":false,"t":1.1,"dur":9320.5,"vid":"1IbrW2itBnY","skip":false,"vis":"visible","warn":false}
+  335.7 SEEK-END #3 1IbrW2itBnY dur=9320.5
+  345.7 {"ad":false,"ps":0,"paused":true,"t":9320.5,"dur":9320.5,"vid":"1IbrW2itBnY","skip":false,"vis":"visible","warn":false}
+  350.7 {"ad":false,"ps":1,"paused":false,"t":0.7,"dur":12558.8,"vid":"TyhIVDh-dVo","skip":false,"vis":"visible","warn":false}
+  375.8 SEEK-END #4 TyhIVDh-dVo dur=12558.8
+  385.8 {"ad":false,"ps":0,"paused":true,"t":12558.8,"dur":12558.8,"vid":"TyhIVDh-dVo","skip":false,"vis":"visible","warn":false}
+  390.8 {"ad":false,"ps":1,"paused":false,"t":0,"dur":7655.6,"vid":"QtZOW7Ld9C0","skip":false,"vis":"visible","warn":false}
+  415.9 SEEK-END #5 QtZOW7Ld9C0 dur=7655.6
+  420.9 DONE songEnds=5
